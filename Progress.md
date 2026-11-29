@@ -95,8 +95,14 @@
   pool. 200 simulated runs in game order (tools/dilute_probe.js): Dude offers below zero 6-29% -> 0-4%; 60% of new
   Families score zero or more; the top pick changes vs the old dilution on 9-29% of Dude offers. Strictness 1 / 2 / 3
   kept as options (80% / 43% / 22% of new Families at zero or more).
+- 2026-11-28 (2): Fatal Damage and Knock Out decoded (extract docs/fatal_damage.md). User rulings: two On Fatal
+  Damage effects never link, and two On Knock Out effects never link; only a cause links to them. 127 save -> Fatal
+  Damage links dropped. New link: Flaming Skull -> Bone Axe and Calcium Pills (its burn's last tick is always Fatal
+  Damage). Knock Out links come only from Explosive Innards and Warp Deck. Six more Fatal Damage saves tagged from
+  code (Bat Wings, Stopwatch, Bite Stick, Schrodinger's Box, White Hat, Jaw Implant); held picks updated.
 
 ## Open
+- [ ] **Next session: every codex tag from code** (user 2026-11-29: tags are based on code, not description text). Replace the 1,336 tooltip-text facets with code-backed ones; plan + steps in extract docs/code_facets_plan.md. Dude audit paused until then (Cave Dude in progress).
 - [ ] Mixed debuffs (both sides): Veneers, Psychic Hood, Saddle Horn stay Offense (user 2026-11-26) until each one's Dude audit (Football, Psionic, Cowboy); extract tools/code_tags.py debuff_side.
 - [ ] Held picks audit (user 2026-11-24): one trinket per session, alphabetical, then food, from each trinket's
   Recommended on section; extract docs/held_picks_audit.md (rule HMD-picks-pace). ADHD, Airhorn done (2026-11-25: Regular Dude excluded like summons; AoE gap
