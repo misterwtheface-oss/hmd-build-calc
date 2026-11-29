@@ -102,7 +102,14 @@
   code (Bat Wings, Stopwatch, Bite Stick, Schrodinger's Box, White Hat, Jaw Implant); held picks updated.
 
 ## Open
-- [ ] **Next session: every codex tag from code** (user 2026-11-29: tags are based on code, not description text). Replace the 1,336 tooltip-text facets with code-backed ones; plan + steps in extract docs/code_facets_plan.md. Dude audit paused until then (Cave Dude in progress).
+- [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
+- [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
+  - Missing HP has no feeders: HP-percent scalers (Therapy and others) link to nothing; decide whether damage taken (Taunt, Intercept Damage) feeds it like Damage Taken.
+  - Held picks audit: revisit the done trinkets (ADHD .. Ear Gauges) on the new tags; Therapy, Shovel, Face Tattoo lost links.
+  - Dude audit: revisit Agent and Alien on the new tags, then resume Cave Dude.
+  - Findings marked *check in game* in extract docs/code_findings.md (Shadow Skin HP check, White Hat once per Hacker, Fuzzy Socks while thrown).
+  - No relic-to-relic channel: Stasis Cube lengthens Andon Cord's buff (a finding only, no link).
+  - Derived unit roles (synergy.roles, audit file only) lost their tooltip-text cues (ROLE_TEXT dropped); rebuild from code if the audit file is still used.
 - [ ] Mixed debuffs (both sides): Veneers, Psychic Hood, Saddle Horn stay Offense (user 2026-11-26) until each one's Dude audit (Football, Psionic, Cowboy); extract tools/code_tags.py debuff_side.
 - [ ] Held picks audit (user 2026-11-24): one trinket per session, alphabetical, then food, from each trinket's
   Recommended on section; extract docs/held_picks_audit.md (rule HMD-picks-pace). ADHD, Airhorn done (2026-11-25: Regular Dude excluded like summons; AoE gap
@@ -120,7 +127,7 @@ from code, extract tools/dash_target.py: farthest / far ally x1.5, nearest x0.5 
 - [ ] Backlog (user 2026-11-28, dropped for now): count a drafted Dude's own relics as near-certain instead of at pool odds.
 - [ ] Backlog (user 2026-11-25, later): a "discovered Dudes" setting so the Dude reroll advice weighs undiscovered Dude
   Types 3:1 as the game does (extract docs/offer_draws.md).
-- [ ] Trinkets: no Function / Focus tags yet (needs their code decoded like relics); user review of trinket tags.
+- [ ] Trinkets: Function / Focus now decoded from code (2026-11-29); user review of trinket tags during the held picks audit.
 - [ ] User audit of Function / Focus tags (extract data/code_tags_audit.md) and synergy edges; refactor as needed.
   In progress as the Dude audit (alphabetical, one Dude at a time, user analysis + code answers only, no Claude
   opinion): extract docs/dude_audit.md. Agent Dude done 2026-11-23 (incl. relic blurbs); Alien Dude done 2026-11-23 (incl. relic blurbs).
