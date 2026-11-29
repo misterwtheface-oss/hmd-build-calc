@@ -104,13 +104,26 @@
   to the heals that allow it; no links for now, comes up in audits). Lines found: Explorer <=30%, Chef / Deadline <=50%,
   Organ Donor List donor >=30%, Therapy 70% / 20%, Mutant 95%, Ghost / Possessed Urn at full HP; the rest scale with HP,
   need "hurt" only, or just pick the most-injured Dude. Extract docs/hp_levels.md, tools/hp_levels.py. No app change.
+- 2026-11-29 (2): Agent revisit on the code tags. User: prior rulings are not relitigated; Dash links use the Dash
+  target from code. GET DOWN! and Earpiece act only on a Dash onto an ally, so enemy-bound Dashes (ADHD, Tractor Beam,
+  Dissection Kit, Blitz) and Deflated Ball (the hook skips the ball by object) no longer feed them; Cool Shades / Cuffed Briefcase take every Agent Dash
+  (extract tools/dash_target.py sides, data/dash_target_manual.json ally_only). 10 links dropped; ADHD on Agent 60.2 ->
+  17.5 (the 11-25 value); no held pick moved. Piano Wire's "any past Asset" finding corrected: Asset held now.
+- 2026-11-29 (3): Tag wording (user). Chip "Temporary Health" shows as "Temp Health" (build_data CH_SHORT; game
+  glossary keyword unchanged). Verbs without s: Trigger, Scale, Boost; Gives split by receiver: Gain (himself), Grant
+  (anyone else: team, summons, enemies; " · team" suffix dropped). Channel page sections Give / Trigger / Scale with
+  it / React to it. New Focus Support · Save: an effect that saves another Dude from a Knock Out (team-scope Prevent
+  Knock Out; extract effect_tags.functions -> synergy.fn, read by build_data and effect_roles): Organ Donor List,
+  Bulletproof Suit, Dissection Kit, Emergency Ring, OH DANG!, Stopwatch, Bite Stick, Schrodinger's Box, White Hat.
+  "Save" is the game's word (round-end scoreboard stat Saves). Code roles moved: Quantum Support / Healing -> Support,
+  Cowboy (western) Offense -> Offense / Support.
 
 ## Open
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
   - Missing HP has no feeders. User 2026-11-29: later, link effects that need an HP level to the heals that allow it; for now only mapped from code, no links (extract docs/hp_levels.md, tools/hp_levels.py); comes up in each effect's audit. Open there: Frankendude (no HP read found).
   - Held picks audit: revisit the done trinkets (ADHD .. Ear Gauges) on the new tags; Therapy, Shovel, Face Tattoo lost links.
-  - Dude audit: revisit Agent and Alien on the new tags, then resume Cave Dude.
+  - Dude audit: Agent revisited 2026-11-29 (relic priority + Effect role still to record). User 2026-11-29: next session general work on the tag structure first, then back to Agent; then Alien, then Cave Dude.
   - Findings marked *check in game* in extract docs/code_findings.md (Shadow Skin HP check, White Hat once per Hacker, Fuzzy Socks while thrown).
   - No relic-to-relic channel: Stasis Cube lengthens Andon Cord's buff (a finding only, no link).
   - Derived unit roles (synergy.roles, audit file only) lost their tooltip-text cues (ROLE_TEXT dropped); rebuild from code if the audit file is still used.

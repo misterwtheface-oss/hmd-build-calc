@@ -92,10 +92,44 @@ def app_icons():
         f.write("\n")
 
 
+# chip names shortened for the codex (user 2026-11-29): the channel keeps its extract name; the game's glossary keyword
+# and the tooltip text are untouched (only facet channels and synergy links are renamed)
+CH_SHORT = {"Temporary Health": "Temp Health"}
+
+
+def short_channels(E):
+    rn = lambda c: CH_SHORT.get(c, c)
+
+    def facets(x):
+        for f in x.get("facets", []):
+            for k in ("ch", "of"):
+                if k in f:
+                    f[k] = rn(f[k])
+            if "gate" in f:
+                f["gate"] = [rn(g) for g in f["gate"]]
+    for k in ("dudes", "relics", "trinkets", "food", "foodstats"):
+        for x in E.get(k, []):
+            facets(x)
+    syn = E["synergy"]
+    for l in syn["links"] + syn.get("links2", []):
+        for k in ("ch", "via", "cvia"):
+            if k in l:
+                l[k] = rn(l[k])
+        for k in ("pg", "cg"):
+            if k in l:
+                l[k] = [rn(g) for g in l[k]]
+    syn["gate_src"] = {e: {rn(g): xs for g, xs in gs.items()} for e, gs in syn.get("gate_src", {}).items()}
+    syn["rarity"] = {rn(c): v for c, v in syn.get("rarity", {}).items()}
+    for e in E.get("edges", []):
+        if "channels" in e:
+            e["channels"] = {rn(c): n for c, n in e["channels"].items()}
+
+
 def main():
     os.makedirs(OUT_ICONS, exist_ok=True)
     app_icons()
     E = json.load(open(os.path.join(X, "data", "entities.json"), encoding="utf-8"))
+    short_channels(E)
 
     fams = []
     for f in E["families"]:
@@ -121,8 +155,9 @@ def main():
     ER = json.load(open(os.path.join(X, "data", "effect_roles.json"), encoding="utf-8"))["dudes"]
     # summons (DudeType.temporary, extract data/dude_temporary.json) are never offered as a new Dude type
     TEMP = json.load(open(os.path.join(X, "data", "dude_temporary.json"), encoding="utf-8"))["temporary"]
-    CT = json.load(open(os.path.join(X, "data", "code_tags.json"), encoding="utf-8"))["effects"]
-    fn = lambda k: [CT[k]["function"], CT[k]["focus"]] if CT.get(k, {}).get("function") else None
+    # final Function / Focus per effect: code_tags + the facet rules (Support / Save), extract effect_tags.functions
+    FN = E["synergy"]["fn"]
+    fn = lambda k: FN.get(k)
 
     # in-game glossary popup (extract tools/glossary_map.py): gl = the ids the game's popup lists for this thing;
     # gloss = each term / stat / consumable: [name, segments, its own list]; a Dude type id = that Dude's ability

@@ -55,7 +55,15 @@ for (const [a, b, score, chs] of H.syn) {
   (SYN[b] = SYN[b] || []).push({ u: a, score, chs });
 }
 const unitItem = (u) => itemOf(u);
-const FACET = { gives: "Gives", scales: "Scales", emits: "Triggers", reacts: "On", boosts: "Boosts" };
+// facet verbs (user 2026-11-29): gives reads Gain on himself, Grant on anyone else (team, summons); no trailing s
+const FACET = { gives: "Gain", scales: "Scale", emits: "Trigger", reacts: "On", boosts: "Boost" };
+const GRANT = "Grant";
+// a pair's provider side: his gives facet on that channel names its receiver (scope from the effect's own fx)
+const GIVE_SCOPE = {};
+for (const [pre, xs, id] of [["dude:", H.dudes, "t"], ["relic:", H.relics, "id"], ["trinket:", H.trinkets, "id"],
+  ["food:", H.food, "id"], ["foodstat:", H.foodstats, "id"]])
+  for (const x of xs) for (const [f, c, s] of x.fx || []) if (f === "gives" && s !== "self") GIVE_SCOPE[pre + x[id] + "|" + c] = s;
+const verb = (f, k, c) => (f === "gives" && GIVE_SCOPE[k + "|" + c] ? GRANT : FACET[f]);
 // channels an effect touches that link to another unit (shown as chips; the facet verb says how)
 const fxShown = (x) => x.fx.filter(fxLive);
 // effect-level pairs (build_data.py): effect key -> [{o: other effect, ch, label: this side's facet, olabel: the other's,
@@ -67,7 +75,7 @@ const PAIR = {}, GATE = {};
 {
   const { keys, names, fac, p, gsrc = [] } = H.pairs;
   for (const [a, b, c, v, pf, cf, w, pg = [], cg = []] of p) {
-    const give = `${FACET[fac[pf]]} ${names[v]}`, use = `${FACET[fac[cf]]} ${names[c]}`, wield = !!w;
+    const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}`, use = `${FACET[fac[cf]]} ${names[c]}`, wield = !!w;
     const g1 = pg.map((i) => names[i]), g2 = cg.map((i) => names[i]);
     (PAIR[keys[a]] = PAIR[keys[a]] || []).push({ o: keys[b], ch: names[c], label: give, olabel: use, give: true, wield, g: g1, og: g2 });
     (PAIR[keys[b]] = PAIR[keys[b]] || []).push({ o: keys[a], ch: names[c], label: use, olabel: give, give: false, wield, g: g2, og: g1 });
@@ -86,11 +94,11 @@ function pairs2(k) {
     const { keys, names, fac, p2 = [] } = H.pairs;
     for (const [a, b, c, v, m, pf] of p2) {
       const mid = keys[m], mx = itemOf(mid), via = ` · via ${(mx?.t ? mx.ab : mx?.name) || ""}`;   // a Dude: his ability
-      const give = `${FACET[fac[pf]]} ${names[v]}${via}`, use = `${FACET.reacts} ${names[c]}${via}`;
+      const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}${via}`, use = `${FACET.reacts} ${names[c]}${via}`;
       (P2[keys[a]] = P2[keys[a]] || []).push({ o: keys[b], mid, ch: names[c], label: give, olabel: use, give: true, two: true });
-      // the consumer side also keeps the provider's facet (src: Gives Evasion) for the Indirect synergies rows
+      // the consumer side also keeps the provider's facet (src: Grant Evasion) for the Indirect synergies rows
       (P2[keys[b]] = P2[keys[b]] || []).push({ o: keys[a], mid, ch: names[c], label: use, olabel: give, give: false, two: true,
-        src: [fac[pf], names[v]] });
+        src: [fac[pf], names[v], GIVE_SCOPE[keys[a] + "|" + names[v]] || "self"] });
     }
   }
   return P2[k] || [];
@@ -105,7 +113,7 @@ const chBase = (c) => c.replace(/\|2$/, "");
 const chRank = (c) => chWeight(chBase(c)) * (c.endsWith("|2") ? HALF : 1);
 // the effects of a unit: a Dude's ability with every relic of his pool (he can hold them all), or one relic
 const effectsOfUnit = (u) => (u.startsWith("dude:") ? [u, ...relicsOfDude(u.slice(5)).map((r) => "relic:" + r.id)] : [u]);
-const fxLabel = ([f, c, s]) => `${FACET[f]} ${c}${s === "team" && f === "gives" ? " · team" : s === "enemy" ? " · enemy" : ""}`;
+const fxLabel = ([f, c, s]) => `${f === "gives" && s && s !== "self" ? GRANT : FACET[f]} ${c}${s === "enemy" ? " · enemy" : ""}`;
 
 // Role = the game's own list on the Dude (Tank, AOE, Single Target, Healing, Control).
 // Function / Focus = our category on each effect (ability or relic), from code: x.fn = [function, focus] | null
@@ -114,7 +122,7 @@ const hasRole = (d, r) => d.roles.includes(r);
 const fnText = (x) => (x.fn ? x.fn.join(" · ") : "");
 // display order: by Function, then Focus, in taxonomy order
 const FN_ORDER = ["Offense · Single", "Offense · Area", "Offense · Debuff", "Offense · Self-Scaling", "Defense · Taunt",
-  "Defense · Mitigation", "Support · Protection", "Support · Buff", "Support · Debuff", "Healing · Heal", "Utility · Summon",
+  "Defense · Mitigation", "Support · Save", "Support · Protection", "Support · Buff", "Support · Debuff", "Healing · Heal", "Utility · Summon",
   "Utility · Economy", "Utility · Reposition"];
 const fnRank = (x) => (FN_ORDER.indexOf(fnText(x)) + FN_ORDER.length + 1) % (FN_ORDER.length + 1);
 
@@ -147,7 +155,7 @@ const EDGE_GROUPS = {
   Damage: ["Attack Power", "Attack Speed", "DPS", "Damage Dealt", "Direct Damage Dealt", "Cleave", "Hit"],
   Crit: ["Crit", "Crit Chance", "Direct Crit"],
   Defense: ["Block", "Deflect", "Evade", "Enemy Miss", "Taunt"],
-  Health: ["HP", "Max HP", "Healing", "Lifesteal", "Regeneration Tick", "Temporary Health", "Fatal Damage", "Knock Out"],
+  Health: ["HP", "Max HP", "Healing", "Lifesteal", "Regeneration Tick", "Temp Health", "Fatal Damage", "Knock Out"],
   Mobility: ["Run Speed", "Dash", "Thrown"],
   Summons: ["Summon", "Skeledude"],
 };
@@ -964,8 +972,8 @@ function chView(c) {
     return grid(xs.map((x) => mini(x, x.t ? "" : esc(poolLabel(x) || ""), true)));
   };
   return `<div class="hero"><div><h2>${esc(c)}</h2></div></div>
-    ${section(ch.stat ? "Gives" : "Triggers", side(ch.prov))}
-    ${section(ch.stat ? "Scales with it" : "Reacts to it", side(ch.use))}`;
+    ${section(ch.stat ? "Give" : "Trigger", side(ch.prov))}
+    ${section(ch.stat ? "Scale with it" : "React to it", side(ch.use))}`;
 }
 
 // held picks the other way round: the Dudes whose top 4 (picks.tr / picks.fd) hold this trinket / meal, one row per placement
