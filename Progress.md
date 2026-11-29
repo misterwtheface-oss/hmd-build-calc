@@ -100,11 +100,15 @@
   Damage links dropped. New link: Flaming Skull -> Bone Axe and Calcium Pills (its burn's last tick is always Fatal
   Damage). Knock Out links come only from Explosive Innards and Warp Deck. Six more Fatal Damage saves tagged from
   code (Bat Wings, Stopwatch, Bite Stick, Schrodinger's Box, White Hat, Jaw Implant); held picks updated.
+- 2026-11-29: HP levels mapped from code for the 30 HP-percent effects (user: later link effects that need an HP level
+  to the heals that allow it; no links for now, comes up in audits). Lines found: Explorer <=30%, Chef / Deadline <=50%,
+  Organ Donor List donor >=30%, Therapy 70% / 20%, Mutant 95%, Ghost / Possessed Urn at full HP; the rest scale with HP,
+  need "hurt" only, or just pick the most-injured Dude. Extract docs/hp_levels.md, tools/hp_levels.py. No app change.
 
 ## Open
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
-  - Missing HP has no feeders: HP-percent scalers (Therapy and others) link to nothing; decide whether damage taken (Taunt, Intercept Damage) feeds it like Damage Taken.
+  - Missing HP has no feeders. User 2026-11-29: later, link effects that need an HP level to the heals that allow it; for now only mapped from code, no links (extract docs/hp_levels.md, tools/hp_levels.py); comes up in each effect's audit. Open there: Frankendude (no HP read found).
   - Held picks audit: revisit the done trinkets (ADHD .. Ear Gauges) on the new tags; Therapy, Shovel, Face Tattoo lost links.
   - Dude audit: revisit Agent and Alien on the new tags, then resume Cave Dude.
   - Findings marked *check in game* in extract docs/code_findings.md (Shadow Skin HP check, White Hat once per Hacker, Fuzzy Socks while thrown).
