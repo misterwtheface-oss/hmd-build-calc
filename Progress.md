@@ -19,36 +19,8 @@
 - 2026-11-26: Draft role fill staged by pick, Draft roles = our Functions, Top trinkets cap / lower bound, debuffs
   split by what they do; detail in [Progress_2026-11-26.md](Progress_2026-11-26.md).
 
-- 2026-11-28: Draft pool dilution reworked (user: dilution sank most Dude offers below zero, and sometimes no offer
-  was proposed). Fix: the top offer is highlighted whatever its sign; a negative score draws an empty bar, not a full one.
-  New Family net (app.js WEIGHT.famNet, famK 1.5, user pick): a new Dude's own relics are no minus; each new Family
-  scores what its relics add to the build's pool value minus 1.5 x what the rest of the pool loses to them, so a Family
-  must fit somewhat better than the build's average pool relic to break even. Promoter relics were already outside the
-  pool. 200 simulated runs in game order (tools/dilute_probe.js): Dude offers below zero 6-29% -> 0-4%; 60% of new
-  Families score zero or more; the top pick changes vs the old dilution on 9-29% of Dude offers. Strictness 1 / 2 / 3
-  kept as options (80% / 43% / 22% of new Families at zero or more).
-- 2026-11-28 (2): Fatal Damage and Knock Out decoded (extract docs/fatal_damage.md). User rulings: two On Fatal
-  Damage effects never link, and two On Knock Out effects never link; only a cause links to them. 127 save -> Fatal
-  Damage links dropped. New link: Flaming Skull -> Bone Axe and Calcium Pills (its burn's last tick is always Fatal
-  Damage). Knock Out links come only from Explosive Innards and Warp Deck. Six more Fatal Damage saves tagged from
-  code (Bat Wings, Stopwatch, Bite Stick, Schrodinger's Box, White Hat, Jaw Implant); held picks updated.
-- 2026-11-29: HP levels mapped from code for the 30 HP-percent effects (user: later link effects that need an HP level
-  to the heals that allow it; no links for now, comes up in audits). Lines found: Explorer <=30%, Chef / Deadline <=50%,
-  Organ Donor List donor >=30%, Therapy 70% / 20%, Mutant 95%, Ghost / Possessed Urn at full HP; the rest scale with HP,
-  need "hurt" only, or just pick the most-injured Dude. Extract docs/hp_levels.md, tools/hp_levels.py. No app change.
-- 2026-11-29 (2): Agent revisit on the code tags. User: prior rulings are not relitigated; Dash links use the Dash
-  target from code. GET DOWN! and Earpiece act only on a Dash onto an ally, so enemy-bound Dashes (ADHD, Tractor Beam,
-  Dissection Kit, Blitz) and Deflated Ball (the hook skips the ball by object) no longer feed them; Cool Shades / Cuffed Briefcase take every Agent Dash
-  (extract tools/dash_target.py sides, data/dash_target_manual.json ally_only). 10 links dropped; ADHD on Agent 60.2 ->
-  17.5 (the 11-25 value); no held pick moved. Piano Wire's "any past Asset" finding corrected: Asset held now.
-- 2026-11-29 (3): Tag wording (user). Chip "Temporary Health" shows as "Temp Health" (build_data CH_SHORT; game
-  glossary keyword unchanged). Verbs without s: Trigger, Scale, Boost; Gives split by receiver: Gain (himself), Grant
-  (anyone else: team, summons, enemies; " · team" suffix dropped). Channel page sections Give / Trigger / Scale with
-  it / React to it. New Focus Support · Save: an effect that saves another Dude from a Knock Out (team-scope Prevent
-  Knock Out; extract effect_tags.functions -> synergy.fn, read by build_data and effect_roles): Organ Donor List,
-  Bulletproof Suit, Dissection Kit, Emergency Ring, OH DANG!, Stopwatch, Bite Stick, Schrodinger's Box, White Hat.
-  "Save" is the game's word (round-end scoreboard stat Saves). Code roles moved: Quantum Support / Healing -> Support,
-  Cowboy (western) Offense -> Offense / Support.
+- 2026-11-28 to 2026-11-29: Family net replaces pool dilution, Fatal Damage / Knock Out link rules, HP levels mapped,
+  Agent Dash sides, tag wording and Support · Save; detail in [Progress_2026-11-28_to_29.md](Progress_2026-11-28_to_29.md).
 - 2026-11-30: Edges are now Interactions (user). Each effect produces and / or consumes an event, a stat or an
   ability, placed in Category > Family > leaf (extract tools/interactions.py -> data/interactions.json, buckets v2 in
   extract docs/tag_taxonomy_plan.md): Damage Dealt, Damage Taken (Defense merged in; Max HP, Temporary Health, Fatal
