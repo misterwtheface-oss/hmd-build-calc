@@ -126,7 +126,7 @@ const FN_ORDER = ["Offense · Single", "Offense · Area", "Offense · Debuff", "
   "Defense · Health", "Defense · Debuff", "Defense · Reposition", "Support · Protection", "Support · Buff", "Support · Debuff",
   "Support · Taunt", "Support · Equalize", "Support · Area", "Support · Reposition", "Support · Economy", "Healing · Heal",
   "Healing · Save", "Healing · Summon"];
-const fnRank = (x) => (FN_ORDER.indexOf(fnText(x)) + FN_ORDER.length + 1) % (FN_ORDER.length + 1);
+const fnRank = (k) => (FN_ORDER.indexOf(k) + FN_ORDER.length + 1) % (FN_ORDER.length + 1);   // k = "Function · Focus"
 
 function itemEffects(items, n) {
   const count = {};
@@ -236,8 +236,8 @@ const fxLine = (x) => (x.fx.length ? `<div class="chipline">${fxChips(x)}</div>`
 const roleBadge = (d) =>
   FEATURES.roles ? d.roles.map((r) => `<span class="badge role-${r.replace(/ /g, "")}">${esc(r)}</span>`).join("") : "";
 // x.fs = [[function, focus, weight], ...] when the effect has a secondary set: 75 / 25 (secondary dimmed) or 50 / 50
-const fnTag = (x, n) => (FEATURES.roles && x.fn ? `<span class="tag fn fn-${x.fn[0]}"${x.fs ? ` title="${x.fs.map((s) => s[2] * 100).join(" / ")}"` : ""}>${esc(fnText(x))}${n ? `<b>×${n}</b>` : ""}</span>`
-  + (x.fs ? `<span class="tag fn fn-${x.fs[1][0]}${x.fs[1][2] < x.fs[0][2] ? " fn2" : ""}">${esc(x.fs[1][0] + " · " + x.fs[1][1])}</span>` : "") : "");
+const fnTag = (x, n) => (FEATURES.roles && x.fn ? `<span class="fnstack"><span class="tag fn fn-${x.fn[0]}"${x.fs ? ` title="${x.fs.map((s) => s[2] * 100).join(" / ")}"` : ""}>${esc(fnText(x))}${n ? `<b>×${n}</b>` : ""}</span>`
+  + (x.fs ? `<span class="tag fn fn-${x.fs[1][0]}${x.fs[1][2] < x.fs[0][2] ? " fn2" : ""}">${esc(x.fs[1][0] + " · " + x.fs[1][1])}</span>` : "") + "</span>" : "");
 
 // fams: show the Families the Dude / relic belongs to (synergy lists)
 const famsOf = (x) => (x.t ? x.fam : x.fam ? [x.fam] : []);
@@ -897,13 +897,18 @@ function dudeView(t) {
   if (!d) return null;
   const key = "dude:" + t;
   // Effect functions: every Function / Focus of his ability + relics together, one row per Function: its name once,
-  // then each Focus; ×n = how many of his effects (ability + relics) carry that Function / Focus
+  // then each Focus; ×n = the summed weights of his effects' sets (single 1, primary / secondary .75 / .25, dual .5)
   const kit = [d, ...relicsOfDude(t)].filter((x) => x.fn);
-  const fnN = (x) => kit.filter((y) => fnText(y) === fnText(x)).length;
-  const fns = [...new Map(kit.map((x) => [fnText(x), x])).values()].sort((a, b) => fnRank(a) - fnRank(b));
-  const fnRows = [...new Set(fns.map((x) => x.fn[0]))]
-    .map((f) => `<div class="tags fn-${f}"><span class="fnhead">${esc(f)}:</span>${fns.filter((x) => x.fn[0] === f)
-      .map((x) => `<span class="tag fn fn-${f}">${esc(x.fn[1] || f)}<b>×${fnN(x)}</b></span>`).join("")}</div>`)
+  const wt = new Map();
+  for (const x of kit) for (const [f, fo, w] of x.fs || [[x.fn[0], x.fn[1], 1]]) {
+    const k = fo ? f + " · " + fo : f;
+    wt.set(k, { f, fo, n: (wt.get(k)?.n || 0) + w });
+  }
+  const fns = [...wt.entries()].sort((a, b) => fnRank(a[0]) - fnRank(b[0])).map(([, v]) => v);
+  const fnN = (n) => +n.toFixed(2);
+  const fnRows = [...new Set(fns.map((x) => x.f))]
+    .map((f) => `<div class="tags fn-${f}"><span class="fnhead">${esc(f)}:</span>${fns.filter((x) => x.f === f)
+      .map((x) => `<span class="tag fn fn-${f}">${esc(x.fo || f)}<b>×${fnN(x.n)}</b></span>`).join("")}</div>`)
     .join("");
   const roleRow = (FEATURES.roles && d.roles.length ? `<div class="meta"><span class="lbl">Role:</span>${roleBadge(d)}</div>` : "")
     + (FEATURES.roles && d.er ? `<div class="meta"><span class="lbl">Effect role:</span>${esc(d.er.filter(Boolean).join(" · "))}</div>` : "");

@@ -116,6 +116,12 @@ h2 .tag { margin-left: 8px; vertical-align: middle; }
 .tag.fn-Healing { --c: var(--green); }
 .tag.fn-Utility { --c: var(--mustard); }
 .tag.fn.fn2 { opacity: .6; }
+/* Function / Focus chips: the main set over the secondary, stacked in the top right of the card / title */
+.fnstack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; margin-left: auto; flex: 0 0 auto; }
+.ab:has(.fnstack), .rhead:has(.fnstack), .hero h2:has(.fnstack) { align-items: flex-start; }
+.hero h2:has(.fnstack) { display: flex; gap: 8px; }
+.hero > div:has(h2 .fnstack) { flex: 1 1 auto; }
+.fnstack .tag { margin-left: 0 !important; }
 
 .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(10, 6, 8, .6); display: flex; justify-content: center; }
 .overlay.hidden { display: none; }
