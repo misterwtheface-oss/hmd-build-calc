@@ -17,6 +17,9 @@ python tools/build_data.py [--strict]   # reads ../_hmd_extract (local only), wr
 node tools/render_check.js               # renders every tab, filter and detail view; fails on errors or missing art
 node tools/serve.mjs                     # local preview; stop it when done
 node tools/weight_preview.js [runs]      # Draft weighting variants on simulated drafts
+node tools/health.js [--accept "why"]   # taxonomy / link controls vs the accepted baseline (lead channels, synergy,
+                                         # no-partner relics, no-top-4 trinkets / food, isolated leaves); exit 1 on flags;
+                                         # report tools/health_report.md, history tools/health_history.md (sim: tools/sim_core.js)
 node tools/dilute_probe.js [runs] [old|famNet]   # Dude offer score split (own fit, new Family, dilution); FAMK=<k> to try a strictness
 ```
 `git config core.hooksPath .githooks` once per clone: the pre-commit hook re-stamps cache-bust tokens.

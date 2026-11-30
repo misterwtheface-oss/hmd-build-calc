@@ -70,13 +70,21 @@
   other types. Two-step chains are back (8,352; B must run on the trigger A feeds). Sim: Healing leads 40% of builds
   (was 46%), Attack Power 20% (16%), synergy in build 85.6 (88.4), relics with no partner 16% (11%). Extract
   docs/tag_taxonomy_plan.md § Status 2026-11-30 (3).
+- 2026-11-30 (4): Health controls (user: track the spread with every taxonomy update, validate after each change).
+  node tools/health.js measures the shipped build against an accepted baseline: what leads builds, synergy in build
+  and per pick, top-3 share, relics with no partner in builds and at all, Dudes / trinkets / food with no partner,
+  trinkets and food on no Dude's top 4, interaction leaves with no producer / consumer / link. A move outside
+  tolerance or any list change is flagged and post-flight fails until accepted with a reason (history table
+  tools/health_history.md; rule HMD-health). The Draft simulation is now shared (tools/sim_core.js).
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
 - [ ] **Links follow-ups** (2026-11-30 (3)): Farmer and Frankendude (Blood Pump) move HP and call no heal(): retag
   their Healing as HP Transfer (Farmer keeps Coffee Time's heal); user check whether Healing at 40% of lead channels
-  is right (any-Dude heal readers take every heal at full weight); relics with no partner rose to 16%.
+  is right (any-Dude heal readers take every heal at full weight); relics with no partner rose to 16% (now tracked by
+  tools/health.js; new with no partner at all: Bear Back, Everburning Torch, Exfiltrate.exe, Golden Parachute); held
+  picks (top-4 trinkets / food) are not yet re-run on the v5 links.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
