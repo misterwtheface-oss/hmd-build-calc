@@ -23,6 +23,9 @@ X = os.path.join(os.path.dirname(APP), "_hmd_extract")
 SPR = os.path.join(X, "assets", "sprites")
 OUT_ICONS = os.path.join(APP, "assets", "icons")
 STRICT = "--strict" in sys.argv
+# which links feed the Draft, Synergy lists and channel pages: "v5" = interactions (extract tools/interaction_links.py,
+# user 2026-11-30), "v4" = facets (extract tools/effect_tags.py); "--links v4" builds the old set for comparison
+LINKS = sys.argv[sys.argv.index("--links") + 1] if "--links" in sys.argv else "v5"
 SIZE = 96
 GLOBAL = "global"
 
@@ -97,6 +100,27 @@ def app_icons():
 CH_SHORT = {"Temporary Health": "Temp Health"}
 
 
+def use_interaction_links(E):
+    """swap the v4 links, gates, rarity and unit edges for the interaction links (extract data/interaction_links.json).
+    Two-step chains (links2) have no v5 counterpart yet, so they are dropped. Unit edges score as in effect_tags: the
+    summed rarity of the distinct channels joining the two units"""
+    IL = json.load(open(os.path.join(X, "data", "interaction_links.json"), encoding="utf-8"))
+    syn = E["synergy"]
+    syn.update({"links": IL["links"], "rarity": IL["rarity"], "gate_src": IL["gate_src"], "links2": []})
+    unit = {"dude:" + d["type"]: "dude:" + d["type"] for d in E["dudes"]}
+    unit.update({"relic:" + r["id"]: ("dude:" + r["dude"] if r["pool"] == "dude" and r["dude"] else "relic:" + r["id"])
+                 for r in E["relics"]})
+    for kind, pool in (("trinket", "trinkets"), ("food", "food"), ("foodstat", "foodstats")):
+        unit.update({kind + ":" + t["id"]: kind + ":" + t["id"] for t in E.get(pool, [])})
+    pair = {}
+    for l in IL["links"]:
+        k = tuple(sorted((unit[l["from"]], unit[l["to"]])))
+        pair.setdefault(k, set()).add(l["ch"])
+    E["edges"] = [e for e in E["edges"] if e["kind"] != "synergy"] + [
+        {"kind": "synergy", "a": a, "b": b, "channels": {c: 1 for c in chs},
+         "score": round(sum(IL["rarity"][c] for c in chs), 2)} for (a, b), chs in pair.items()]
+
+
 def short_channels(E):
     rn = lambda c: CH_SHORT.get(c, c)
 
@@ -129,6 +153,8 @@ def main():
     os.makedirs(OUT_ICONS, exist_ok=True)
     app_icons()
     E = json.load(open(os.path.join(X, "data", "entities.json"), encoding="utf-8"))
+    if LINKS == "v5":
+        use_interaction_links(E)
     short_channels(E)
 
     fams = []
@@ -307,7 +333,8 @@ def main():
                              ("food", food, "id"), ("foodstat", foodstats, "id")):
         for x in items:
             for f in x["fx"]:
-                if (f[0], f[1]) not in live.get(kind + ":" + x[key], ()):
+                # v5 links name leaves, not facet channels: no facet is marked dead until the facets move to v5
+                if LINKS == "v4" and (f[0], f[1]) not in live.get(kind + ":" + x[key], ()):
                     f.append(0)
     keys, names, fac = [], [], ["gives", "scales", "emits", "reacts", "boosts"]
     ki, ni = {}, {}

@@ -81,6 +81,12 @@
   now Interactions (the tree, search opens matches, each leaf a page of its producers and consumers); a Dude's "Effect
   edges" is now "Interactions" (bar per Category, fold per Family). Links, per-effect qualifiers ("I'm Fine") and
   overheal labels come next; Draft and Synergy lists still use the v4 channels.
+- 2026-11-30 (2): Draft, Synergy lists and channel pages now run on the interaction links (user: push and see how it
+  affects drafting). Regeneration / Lifesteal are one leaf each (no effect reads the stat alone). Links test each
+  consumer's requirements ("I'm Fine" takes only heals credited to another Dude, not Coffee Time; Overhealing only
+  heals likely to overheal; ally-only Dash reactions; no Fatal Damage / Knock Out reaction pairs). Sim vs the old
+  links: Healing leads 46% of builds (was 27%), synergy in build 88 (was 101; two-step chains not yet rebuilt). Old
+  set: build_data.py --links v4. Extract docs/tag_taxonomy_plan.md § Status 2026-11-30 (2).
 
 ## Open
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
