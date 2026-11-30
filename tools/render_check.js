@@ -16,8 +16,8 @@ const ctx = { window: {}, console, localStorage: { getItem: (k) => store[k] ?? n
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(APP, "data.js"), "utf8"), ctx);
 const app = fs.readFileSync(path.join(APP, "app.js"), "utf8").replace('"use strict";', "");
-vm.runInContext(app + "\n;globalThis.__app = { VIEWS, TABS, state, H, renderControls, renderList, draft, pickResults, overlap, keyOf, glList, glStack, renderGloss };", ctx);
-const { VIEWS, TABS, state, H, renderControls, renderList, draft, pickResults, overlap, keyOf, glList, glStack, renderGloss } = ctx.__app;
+vm.runInContext(app + "\n;globalThis.__app = { VIEWS, TABS, state, H, renderControls, renderList, draft, pickResults, overlap, keyOf, glList, glStack, renderGloss, IX_BY };", ctx);
+const { VIEWS, TABS, state, H, renderControls, renderList, draft, pickResults, overlap, keyOf, glList, glStack, renderGloss, IX_BY } = ctx.__app;
 
 const icons = new Set(fs.readdirSync(path.join(APP, "assets", "icons")));
 const problems = [];
@@ -84,6 +84,12 @@ tryRender("meals", () => VIEWS.meals("all"));
 tryRender("foodstat", () => VIEWS.foodstat(H.foodstats[0].id));
 for (const f of H.families) tryRender(`family ${f.id}`, () => VIEWS.family(f.id));
 for (const c of H.chans) tryRender(`ch ${c.id}`, () => VIEWS.ch(c.id));
+// interactions: every leaf page, and the Interactions tab under a search
+for (const id of IX_BY.keys()) tryRender(`ix ${id}`, () => VIEWS.ix(id));
+for (const q of ["heal", "regeneration tick", "zzz"]) {
+  Object.assign(state, { tab: "synergy", q, kind: null, fam: null, role: null, pool: null });
+  tryRender(`list synergy q=${q}`, () => { renderList(); return els["#list"].innerHTML; });
+}
 for (const e of H.enemies) tryRender(`enemy ${e.id}`, () => VIEWS.enemy(e.id));
 for (const t of H.traits) tryRender(`trait ${t.id}`, () => VIEWS.trait(t.id));
 // glossary popups: every thing's list and every term with its own list, each entry named (a keyword tap opens it)

@@ -272,6 +272,13 @@ html.kb .adder .search { padding: 6px 10px; }
 .ecols summary { padding: 2px 0; font-size: 14px; }
 .ecols > div { min-width: 0; }
 .ecols .chiplink { white-space: normal; text-align: left; }
+.ecols .lbl { display: block; margin-bottom: 3px; }
+/* interactions: Family folds under a Category bar (Dude page) or a Category fold (Interactions tab) */
+.ixfams { grid-column: 1 / -1; }
+.ixfams > .fxlist { padding-left: 10px; border-left: 2px solid var(--line); }
+.ixfams > .fxlist summary small { color: var(--olive); font-variant-numeric: tabular-nums; }
+.ixtree { padding: 4px 12px 16px; }
+.ixtree > .fxlist > summary { font-size: 18px; }
 .rank { font-weight: 400; color: var(--olive); margin-right: 6px; font-variant-numeric: tabular-nums; }
 
 .role .fnhead { font: 13px var(--narrow); align-self: center; }

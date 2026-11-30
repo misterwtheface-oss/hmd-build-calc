@@ -149,39 +149,67 @@ function effectBars(eff, big) {
     .map(([k, v, c = k]) => `<span class="eff"${big ? ` data-open="ch:${encodeURIComponent(c)}"` : ""}><span>${esc(k)}</span><b>${v}</b>${bar(v, max)}</span>`)
     .join("")}</div>`;
 }
-// a Dude's effect edges, one bar per higher-order group of the linked channel (Damage, Crit, Defense ...): n = how many
-// of his effects (ability + relics) touch that group. Under the bar, two folds closed by default: Producer (Gives /
-// Triggers) and Consumer (Scales / On / Boosts; the chip rail side, receives()), each with its facet chips (open the
-// channel)
-const EDGE_GROUPS = {
-  Damage: ["Attack Power", "Attack Speed", "DPS", "Damage Dealt", "Direct Damage Dealt", "Cleave", "Hit"],
-  Crit: ["Crit", "Crit Chance", "Direct Crit"],
-  Defense: ["Block", "Deflect", "Evade", "Enemy Miss", "Taunt"],
-  Health: ["HP", "Max HP", "Healing", "Lifesteal", "Regeneration Tick", "Temp Health", "Fatal Damage", "Knock Out"],
-  Mobility: ["Run Speed", "Dash", "Thrown"],
-  Summons: ["Summon", "Skeledude"],
-};
-const EDGE_GROUP = Object.fromEntries(Object.entries(EDGE_GROUPS).flatMap(([g, cs]) => cs.map((c) => [c, g])));
-const edgeGroup = (f) => EDGE_GROUP[chOf(f[1])] || chOf(f[1]);
-function dudeEdges(t) {
-  const by = new Map();
+// Interactions (extract tools/interactions.py, user 2026-11-30): every effect produces and / or consumes an event, a
+// stat or an ability, placed in Category > Family > leaf (H.ix.tree, display order). IX_BY: "category|family|leaf" ->
+// [effects producing it, effects consuming it]
+const IX_DIR = ["Produces", "Consumes"];
+const IX_BY = new Map();
+for (const [k, rows] of Object.entries(H.ix.fx))
+  for (const [d, c, f, leaf] of rows) {
+    const id = `${c}|${f}|${leaf}`;
+    if (!IX_BY.has(id)) IX_BY.set(id, [new Set(), new Set()]);
+    IX_BY.get(id)[d].add(k);
+  }
+const ixChip = (id, leaf) => `<button class="chiplink kw" data-open="ix:${encodeURIComponent(id)}">${esc(leaf)}</button>`;
+// produced / consumed leaves of a Family, each a chip opening its page; keep = the leaves to show (all by default)
+const ixCols = (c, f, by, keep) => `<div class="ecols">${[0, 1].map((d) => {
+  const leaves = [...by[d]].filter((l) => !keep || keep.has(l));
+  return `<div><span class="lbl">${IX_DIR[d]}</span>${leaves.length ? `<span class="chipline">${leaves.map((l) => ixChip(`${c}|${f}|${l}`, l)).join("")}</span>` : ""}</div>`;
+}).join("")}</div>`;
+// a Dude's interactions: one bar per Category his effects (ability + relics) touch, n = how many of them touch it;
+// under it one closed fold per Family with what he produces and consumes there
+function ixBars(t) {
+  const by = new Map();   // category -> {n, fam: family -> [Set produced leaves, Set consumed leaves]}
   for (const x of [DUDE[t], ...relicsOfDude(t)]) {
     const seen = new Set();
-    for (const f of fxShown(x)) {
-      const g = edgeGroup(f), e = by.get(g) || { g, n: 0, fx: [new Map(), new Map()] };
-      if (!seen.has(g)) e.n++, seen.add(g);
-      e.fx[receives(f) ? 1 : 0].set(fxLabel(f), f);
-      by.set(g, e);
+    for (const [d, c, f, leaf] of H.ix.fx[keyOf(x)] || []) {
+      const e = by.get(c) || { n: 0, fam: new Map() };
+      if (!seen.has(c)) e.n++, seen.add(c);
+      if (!e.fam.has(f)) e.fam.set(f, [new Set(), new Set()]);
+      e.fam.get(f)[d].add(leaf);
+      by.set(c, e);
     }
   }
-  return [...by.values()].sort((a, b) => b.n - a.n || a.g.localeCompare(b.g));
+  const order = H.ix.tree.map(([c, fams]) => [c, fams.map(([f]) => f)]);
+  const cats = order.filter(([c]) => by.has(c)).sort((a, b) => by.get(b[0]).n - by.get(a[0]).n);
+  const max = Math.max(0, ...cats.map(([c]) => by.get(c).n));
+  return cats.length ? `<div class="effects big">${cats.map(([c, fams]) => {
+    const e = by.get(c);
+    const rows = fams.filter((f) => e.fam.has(f)).map((f) => fold(`ix:${t}|${c}|${f}`, esc(f), ixCols(c, f, e.fam.get(f)))).join("");
+    return `<div class="eff grp"><span>${esc(c)}</span><b>${e.n}</b>${bar(e.n, max)}<div class="ixfams">${rows}</div></div>`;
+  }).join("")}</div>` : "";
 }
-function edgeBars(t) {
-  const es = dudeEdges(t), max = Math.max(0, ...es.map((e) => e.n));
-  const side = (e, i, name) => `<div>${fold(`edge:${t}|${e.g}|${i}`, name, e.fx[i].size ? `<span class="chipline">${[...e.fx[i].values()].map(fxChip).join("")}</span>` : "")}</div>`;
-  return es.length ? `<div class="effects big">${es
-    .map((e) => `<div class="eff grp"><span>${esc(e.g)}</span><b>${e.n}</b>${bar(e.n, max)}<div class="ecols">${side(e, 0, "Producer")}${side(e, 1, "Consumer")}</div></div>`)
-    .join("")}</div>` : "";
+// the Interactions tab: Category > Family > Produces / Consumes, every leaf a chip opening its page; a search keeps
+// the leaves (or whole Families / Categories) whose name matches, opened
+function ixTree(q) {
+  return H.ix.tree.map(([c, fams]) => {
+    const body = fams.map(([f, prod, cons]) => {
+      const hit = (l) => !q || match(q, l, f, c);
+      const keep = new Set([...prod, ...cons].filter(hit));
+      if (!keep.size) return "";
+      return fold(`ixt:${c}|${f}`, `${esc(f)} <small>${keep.size}</small>`, ixCols(c, f, [prod, cons], keep), q);
+    }).join("");
+    return body ? fold(`ixt:${c}`, esc(c), `<div class="ixfams">${body}</div>`, q) : "";
+  }).join("");
+}
+// one leaf: the effects that produce it and the effects that consume it
+function ixView(id) {
+  const by = IX_BY.get(id);
+  if (!by) return null;
+  const [c, f, leaf] = id.split("|");
+  const side = (keys) => grid([...keys].map(itemOf).filter(Boolean).sort(byName).map((x) => mini(x, x.t ? "" : esc(poolLabel(x) || ""), true)));
+  return `<div class="hero"><div><h2>${esc(leaf)}</h2><div class="meta"><span class="lbl">${esc(c)} › ${esc(f)}</span></div></div></div>
+    ${section(IX_DIR[0], side(by[0]))}${section(IX_DIR[1], side(by[1]))}`;
 }
 
 // partner units of a unit (Dudes or standalone relics), strongest first, each with the channels that join them
@@ -311,7 +339,7 @@ const TABS = [
   { id: "families", name: "Families" },
   { id: "search", name: "Search" },
   { id: "enemies", name: "Enemies" },
-  ...(FEATURES.synergy ? [{ id: "synergy", name: "Synergies" }] : []),
+  ...(FEATURES.synergy ? [{ id: "synergy", name: "Interactions" }] : []),
   ...(FEATURES.draft ? [{ id: "draft", name: "Draft" }] : []),
 ];
 const state = { tab: "families", q: "", kind: null, fam: null, role: null, pool: null };
@@ -390,11 +418,10 @@ function renderList() {
     $("#list").innerHTML = cards.length ? `<div class="famgrid">${cards.join("")}</div>` : `<div class="empty">No matches</div>`;
     return;
   } else {
-    // channels (each joins two or more units, build_data.py), rarest first
-    const shown = H.chans.filter((c) => match(q, c.id));
-    rows = shown
-      .sort((a, b) => b.r - a.r || a.id.localeCompare(b.id))
-      .map((c) => `<button class="row" data-open="ch:${encodeURIComponent(c.id)}"><span class="main"><span class="name">${esc(c.id)}</span></span></button>`);
+    // interactions: Category > Family > Produces / Consumes (user 2026-11-30)
+    const tree = ixTree(q);
+    $("#list").innerHTML = tree ? `<div class="ixtree">${tree}</div>` : `<div class="empty">No matches</div>`;
+    return;
   }
   $("#list").innerHTML = rows.join("") || `<div class="empty">No matches</div>`;
 }
@@ -785,7 +812,7 @@ const groupPicks = (counts) => Object.keys(counts).filter((k) => k.startsWith("r
 // Team view folds (closed by default; the ones opened stay open across re-renders): under each Dude / group, one
 // "Effects" fold holds its effect list and every edge row, so only the headers and relic picks (what's collected) show
 const fxOpen = new Set();
-const fold = (id, label, body) => (body ? `<details class="fxlist" data-fxlist="${id}"${fxOpen.has(id) ? " open" : ""}><summary>${label}</summary>${body}</details>` : "");
+const fold = (id, label, body, open) => (body ? `<details class="fxlist" data-fxlist="${id}"${open || fxOpen.has(id) ? " open" : ""}><summary>${label}</summary>${body}</details>` : "");
 function teamHtml(id, mine, team, counts, stats = []) {
   const theirs = new Set([...team.flatMap((o) => ownOf(o, counts)), ...groupPicks(counts)].filter((k) => !mine.includes(k)));
   const fx = mine.filter((k) => itemOf(k).fx.length)
@@ -930,7 +957,7 @@ function dudeView(t) {
   return `<div class="hero dhero">${img(d.icon, d.name)}<div><div class="hname"><h2>${esc(d.name)}</h2>${d.fam.map(famChip).join("")}</div>${roleRow}</div></div>
     ${statTable(d.stats, DUDE_STAT_MAX)}
     ${FEATURES.roles ? section("Effect functions", fnRows ? `<div class="effects big">${fnRows}</div>` : "") : ""}
-    ${syn ? section("Effect edges", edgeBars(t)) : ""}
+    ${syn ? section("Interactions", ixBars(t)) : ""}
     ${section("Intrinsic effect", d.ab || d.seg.length ? `<div class="desc">${d.ab ? `<div class="ab">${esc(d.ab)}${fnTag(d)}</div>` : ""}${renderSegs(d.seg, keyOf(d))}${syn ? fxLine(d) : ""}</div>` : "")}
     ${section("Relics", relicCards(relics))}
     ${section("Top trinkets", grid((d.picks?.tr || []).map((id, i) => mini(TRINKET[id], "#" + (i + 1)))))}
@@ -1067,12 +1094,12 @@ function traitView(id) {
 }
 
 const VIEWS = { enemy: enemyView, trait: traitView, dude: dudeView, relic: relicView, trinket: trinketView, stash: stashView, food: foodView, meals: mealsView,
-  foodstat: () => mealsView(), family: familyView, ch: chView };
+  foodstat: () => mealsView(), family: familyView, ch: chView, ix: ixView };
 
 /* ---------- routing: #tab or #kind:id (overlay) ---------- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  const m = h.match(/^(dude|relic|trinket|stash|food|meals|foodstat|family|ch|enemy|trait):(.+)$/);
+  const m = h.match(/^(dude|relic|trinket|stash|food|meals|foodstat|family|ch|ix|enemy|trait):(.+)$/);
   if (m) {
     const html = VIEWS[m[1]](m[2]);
     if (html) {
