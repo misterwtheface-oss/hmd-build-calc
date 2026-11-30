@@ -110,12 +110,16 @@ main { padding: 10px 12px 24px; max-width: 900px; margin: 0 auto; }
 h2 .tag { margin-left: 8px; vertical-align: middle; }
 .tag.fn b { font-weight: 400; margin-left: 4px; opacity: .8; font-variant-numeric: tabular-nums; }
 .tag.fn { --c: var(--sage); background: transparent; color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
-.tag.fn-Offense { --c: var(--brick); }
-.tag.fn-Defense { --c: var(--defense); }
-.tag.fn-Support { --c: var(--teal); }
-.tag.fn-Healing { --c: var(--green); }
-.tag.fn-Utility { --c: var(--mustard); }
+.tag.fn-Offense, .fnrow.fn-Offense { --c: var(--brick); }
+.tag.fn-Defense, .fnrow.fn-Defense { --c: var(--defense); }
+.tag.fn-Support, .fnrow.fn-Support { --c: var(--teal); }
+.tag.fn-Healing, .fnrow.fn-Healing { --c: var(--green); }
+.tag.fn-Utility, .fnrow.fn-Utility { --c: var(--mustard); }
 .tag.fn.fn2 { opacity: .6; }
+/* Effect functions: Function name, total and bar in its colour; Focus chips beneath */
+.fnrow > span:first-child { color: var(--c); }
+.fnrow .bar i { background: var(--c); }
+.fnrow .chipline { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
 /* Function / Focus chips: the main set over the secondary, stacked in the top right of the card / title */
 .fnstack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; margin-left: auto; flex: 0 0 auto; }
 .ab:has(.fnstack), .rhead:has(.fnstack), .hero h2:has(.fnstack) { align-items: flex-start; }

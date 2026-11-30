@@ -904,11 +904,16 @@ function dudeView(t) {
     const k = fo ? f + " · " + fo : f;
     wt.set(k, { f, fo, n: (wt.get(k)?.n || 0) + w });
   }
-  const fns = [...wt.entries()].sort((a, b) => fnRank(a[0]) - fnRank(b[0])).map(([, v]) => v);
+  // one bar per Function (its summed weight, share of his largest Function), highest first; its Focus chips beneath,
+  // highest first (ties in FN_ORDER)
+  const fns = [...wt.entries()].sort((a, b) => b[1].n - a[1].n || fnRank(a[0]) - fnRank(b[0])).map(([, v]) => v);
   const fnN = (n) => +n.toFixed(2);
-  const fnRows = [...new Set(fns.map((x) => x.f))]
-    .map((f) => `<div class="tags fn-${f}"><span class="fnhead">${esc(f)}:</span>${fns.filter((x) => x.f === f)
-      .map((x) => `<span class="tag fn fn-${f}">${esc(x.fo || f)}<b>×${fnN(x.n)}</b></span>`).join("")}</div>`)
+  const tot = {};
+  for (const x of fns) tot[x.f] = (tot[x.f] || 0) + x.n;
+  const fmax = Math.max(0, ...Object.values(tot));
+  const fnRows = Object.keys(tot).sort((a, b) => tot[b] - tot[a])
+    .map((f) => `<div class="eff grp fnrow fn-${f}"><span>${esc(f)}</span><b>${fnN(tot[f])}</b>${bar(tot[f], fmax)}<span class="chipline">${fns
+      .filter((x) => x.f === f).map((x) => `<span class="tag fn fn-${f}">${esc(x.fo || f)}<b>×${fnN(x.n)}</b></span>`).join("")}</span></div>`)
     .join("");
   const roleRow = (FEATURES.roles && d.roles.length ? `<div class="meta"><span class="lbl">Role:</span>${roleBadge(d)}</div>` : "")
     + (FEATURES.roles && d.er ? `<div class="meta"><span class="lbl">Effect role:</span>${esc(d.er.filter(Boolean).join(" · "))}</div>` : "");
@@ -924,7 +929,7 @@ function dudeView(t) {
   const syn = FEATURES.synergy;
   return `<div class="hero dhero">${img(d.icon, d.name)}<div><div class="hname"><h2>${esc(d.name)}</h2>${d.fam.map(famChip).join("")}</div>${roleRow}</div></div>
     ${statTable(d.stats, DUDE_STAT_MAX)}
-    ${FEATURES.roles ? section("Effect functions", fnRows ? `<div class="role">${fnRows}</div>` : "") : ""}
+    ${FEATURES.roles ? section("Effect functions", fnRows ? `<div class="effects big">${fnRows}</div>` : "") : ""}
     ${syn ? section("Effect edges", edgeBars(t)) : ""}
     ${section("Intrinsic effect", d.ab || d.seg.length ? `<div class="desc">${d.ab ? `<div class="ab">${esc(d.ab)}${fnTag(d)}</div>` : ""}${renderSegs(d.seg, keyOf(d))}${syn ? fxLine(d) : ""}</div>` : "")}
     ${section("Relics", relicCards(relics))}
