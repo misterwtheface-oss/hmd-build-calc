@@ -12,52 +12,9 @@
   function over code tags), Distance Traveled channel, Back keeps your place, Draft weighting grow / rare 2; detail in
   [Progress_2026-11-24.md](Progress_2026-11-24.md).
 
-- 2026-11-25 (1): Draft role fill (user: early deaths come from teams missing a role, most of all recovery). Effect
-  role per Dude, Tank / DPS / Healer / Support (Healer split from Support, user), primary + optional secondary (half);
-  set in the Dude audit, until then mapped from the game's DudeType.roles (extract tools/effect_roles.py ->
-  data/effect_roles.json; Regular Dude has no code role). A Dude offer of a new type while the team has < 5 types
-  (Act 1 brings five) adds 40 x the share of missing roles it fills x (missing / type picks left); shown as "Fills
-  <role>" on the offer. Dude page: Effect role line. Simulated: Act 1 teams with all four roles 17% -> 54% (ceiling
-  57% with three random Dudes per offer), synergy unchanged.
-- 2026-11-25 (2): Pocket Dice (user: dice are best spent rerolling Flyers and Trinket Stashes; the Merchant can be
-  restocked with cash, relic stashes are left alone). Draft Offers: a Pocket Dice count (- / +). For three Dude or
-  three trinket offers it scores everything a reroll could bring (new Dude types, summons excluded / unbound
-  trinkets scored on the free Dudes; uniform draw assumed), and shows Reroll when the expected best of a fresh three
-  beats the best offered by more than a die saved is worth (user: save for later offers): the die's expected gain at
-  each remaining offer (5 Flyers in Act 1, 5 Trinket Stashes), the dice-th largest, 0 with a die to spare; else Keep.
-  The Reroll button spends a die and clears the offers. Memoised per state (~50-90 ms on desktop).
-- 2026-11-25 (3): Offer draws decoded (extract docs/offer_draws.md): Trinket and Relic Stashes draw every eligible
-  option equally (array_get_random), so the Draft's uniform assumption holds. Flyers are weighted: an undiscovered
-  Dude Type 3, a discovered one 1 (equal once all are discovered); a new player's first Flyer shows 2 Dudes. The
-  first decode was aimed 0x100000 low (wrong function), hence its fragments.
-- 2026-11-25 (4): Reroll advice judged on the typical result (user: one outlier, Necrodude 209 on a Viking / Psionic /
-  General + Ancient Sword build, lifted the average best of a fresh three to 25.3 while the median was 11.9): Reroll
-  when the median best of a fresh three beats the best offered by more than a saved die is worth; the line shows the
-  chance a fresh three beats the best offered ("63% better · 11.9 vs 9.3").
-- 2026-11-25 (5): Necrodude check (user). Code: Bony Backhand's on-summon taunt runs taunt_enemies_in_range ->
-  taunt_enemy, which emits on_taunt_dude for any taunter on the Dudes' team (no summon check); Ancient Sword's handler
-  (anon@29619) checks only its cooldown and summon_chance, then summons a Skeledude at the taunter: the two loop,
-  capped by the Sword's cooldown (extract code/decomp_taunt). Kept as script options, live unchanged: WEIGHT.exp (grow
-  power), dedupe2 (A: drop a two-step pair whose middle effect already pairs directly with the consumer), growOn
-  "build" (B: a channel grows only with the build's own effects, the offer's add linearly). tools/weight_preview.js
-  compares them (simulated drafts + top offers on the user's build and 4 simulated builds; summons no longer offered
-  in the simulation): report extract docs/weight_scenarios_2026-11-25.md.
-- 2026-11-25 (6): A and B switched on (user): WEIGHT dedupe2 true, growOn "build". User's build: Necrodude 209.6 ->
-  66.8, Knight 39.5 next.
-- 2026-11-25 (7): In-game glossary tooltips (user). Tapping a highlighted keyword in any Dude ability, relic, trinket
-  or enemy trait opens the game's own Dudex popup for that thing: every entry the game lists for it (code lists, not
-  text; extract tools/glossary_map.py -> data/glossary.json), the tapped one first in mustard when the names match.
-  Entries: 66 glossary terms, 34 stats, Dude abilities (tap = his page), 7 consumables; term numbers come from the
-  term's Dude (Revenant 10% = Lich ability). A keyword inside an entry opens that term's own list (‹ back). Bottom
-  sheet on a phone, centred box when wide. FEATURES.glossary. Two traits (Phased, Hellfire) build their list through
-  a call the dump can't read: no popup (their text names no mechanic). render_check opens all 621 popups.
-
-- 2026-11-25 (8): Held picks weigh sizes, not tag counts (user, Diss Track audit). Extract tools/damage_sources.py:
-  every effect whose code deals damage to enemies (67) now feeds Damage Dealt scalers (Diss Track, Crazy Straw,
-  Medical License, Lifesteal); tools/damage_size.py sizes each Damage Dealt / Healing link as a share of the Dude's
-  own DPS (user: damage dealt, healed or avoided weigh the same), over one median reference. Skeledude-only stats
-  (Bone Axe) no longer count for the Necrodude. All assumptions in extract data/scoring_config.json. Recommended on
-  and Top trinkets rebuilt: 31 of 49 Dudes changed.
+- 2026-11-25: Draft role fill (Effect role per Dude), Pocket Dice, offer draws decoded, reroll advice on the typical
+  result, Necrodude check, A and B on, in-game glossary tooltips, held picks weigh sizes; detail in
+  [Progress_2026-11-25.md](Progress_2026-11-25.md).
 
 - 2026-11-26: Draft role fill staged by pick (user: it weighed too high early, crowding out shared mechanics).
   Role weight per Dude pick 0/3/3/40/100 (app.js ROLE.stage): the 2nd and 3rd Dude are chosen mostly on synergy, the
@@ -119,7 +76,7 @@
   Cowboy (western) Offense -> Offense / Support.
 
 ## Open
-- [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms (produces / consumes / trigger, each with target, value, gates, evidence) -> tag table -> one group per tag; Function / Focus = output group x target; four Functions (Offense, Defense, Support, Healing; Taunt / Stun in Defense, Utility folded in). Plan and steps: extract docs/tag_taxonomy_plan.md. Step 1 done 2026-11-29 (extract tools/atoms.py -> data/atoms.json: 1,583 atoms; 409 outputs and 132 reads still without a target); step 2 built 2026-11-29 (extract tools/tag_table.py, 125 tags in 11 groups; review sheet docs/tag_table_review.md), user review done 2026-11-29 (Size = cosmetic, HP thresholds explicit gates, code ability names, every game stat mapped); step 3 in progress 2026-11-29: outputs without a target 430 -> 152 (economy = the run, Size needs none: user), reads 138 -> 75 (extract tools/atom_targets.py, census target paths). Dude and held picks audits pause until its pilot.
+- [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25. Next: White Hat's open targets, step 6 (links), step 7 pilot. Dude and held picks audits pause until the pilot.
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
   - Missing HP has no feeders. User 2026-11-29: later, link effects that need an HP level to the heals that allow it; for now only mapped from code, no links (extract docs/hp_levels.md, tools/hp_levels.py); comes up in each effect's audit. Open there: Frankendude (no HP read found).

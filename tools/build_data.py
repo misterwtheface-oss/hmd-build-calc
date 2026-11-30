@@ -155,9 +155,12 @@ def main():
     ER = json.load(open(os.path.join(X, "data", "effect_roles.json"), encoding="utf-8"))["dudes"]
     # summons (DudeType.temporary, extract data/dude_temporary.json) are never offered as a new Dude type
     TEMP = json.load(open(os.path.join(X, "data", "dude_temporary.json"), encoding="utf-8"))["temporary"]
-    # final Function / Focus per effect: code_tags + the facet rules (Support / Save), extract effect_tags.functions
-    FN = E["synergy"]["fn"]
-    fn = lambda k: FN.get(k)
+    # Function / Focus per effect: tag taxonomy v5 (extract tools/taxonomy.py -> data/taxonomy.json, user rulings in
+    # data/taxonomy_rulings.json); fn = the leading set, fs = both sets with their weights when there is a secondary
+    # (75 / 25, or 50 / 50 by ruling)
+    TX = json.load(open(os.path.join(X, "data", "taxonomy.json"), encoding="utf-8"))["effects"]
+    fn = lambda k: [TX[k]["function"], TX[k]["focus"]] if TX.get(k, {}).get("function") else None
+    fs = lambda k: {"fs": TX[k]["sets"]} if len(TX.get(k, {}).get("sets") or []) > 1 else {}
 
     # in-game glossary popup (extract tools/glossary_map.py): gl = the ids the game's popup lists for this thing;
     # gloss = each term / stat / consumable: [name, segments, its own list]; a Dude type id = that Dude's ability
@@ -183,7 +186,7 @@ def main():
         a = d["art"]
         dudes.append({"t": d["type"], "name": d["name"], "fam": d["families"] or [GLOBAL],
                       "ab": d["ability"]["name"], "seg": d["segments"], "fx": fx(d),
-                      "roles": roles.get(d["type"], []), "fn": fn("dude:" + d["type"]),
+                      "roles": roles.get(d["type"], []), "fn": fn("dude:" + d["type"]), **fs("dude:" + d["type"]),
                       **({"er": [ER[d["type"]]["primary"], ER[d["type"]]["secondary"]]}
                          if ER.get(d["type"], {}).get("primary") else {}),
                       **({"sum": 1} if d["type"] in TEMP else {}),
@@ -212,7 +215,7 @@ def main():
         a = r["art"]
         if not r["desc"]:
             warnings.append("relic %s has no description" % r["id"])
-        relics.append({"id": r["id"], "name": r["name"], "seg": r["segments"], "fx": fx(r), "fn": fn("relic:" + r["id"]),
+        relics.append({"id": r["id"], "name": r["name"], "seg": r["segments"], "fx": fx(r), "fn": fn("relic:" + r["id"]), **fs("relic:" + r["id"]),
                        "pool": r["pool"],
                        "fam": r["family"] or (GLOBAL if r["pool"] in ("universal", "promoter") else None), "dude": r["dude"],
                        **({"pr": rank[r["id"]]} if r["id"] in rank else {}), **gl(r),

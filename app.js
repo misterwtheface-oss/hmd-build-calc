@@ -121,9 +121,11 @@ const ROLES = ["Tank", "AOE", "Single Target", "Healing", "Control"];
 const hasRole = (d, r) => d.roles.includes(r);
 const fnText = (x) => (x.fn ? x.fn.join(" · ") : "");
 // display order: by Function, then Focus, in taxonomy order
-const FN_ORDER = ["Offense · Single", "Offense · Area", "Offense · Debuff", "Offense · Self-Scaling", "Defense · Taunt",
-  "Defense · Mitigation", "Support · Save", "Support · Protection", "Support · Buff", "Support · Debuff", "Healing · Heal", "Utility · Summon",
-  "Utility · Economy", "Utility · Reposition"];
+const FN_ORDER = ["Offense · Single", "Offense · Area", "Offense · Debuff", "Offense · Self-Scaling", "Offense · Stat Boost",
+  "Offense · Summon", "Offense · Reposition", "Defense · Taunt", "Defense · Mitigation", "Defense · Save", "Defense · Heal",
+  "Defense · Health", "Defense · Debuff", "Defense · Reposition", "Support · Protection", "Support · Buff", "Support · Debuff",
+  "Support · Taunt", "Support · Equalize", "Support · Area", "Support · Reposition", "Support · Economy", "Healing · Heal",
+  "Healing · Save", "Healing · Summon"];
 const fnRank = (x) => (FN_ORDER.indexOf(fnText(x)) + FN_ORDER.length + 1) % (FN_ORDER.length + 1);
 
 function itemEffects(items, n) {
@@ -233,7 +235,9 @@ const fxChips = (x) => fxAll(x).map(fxChip).join("");
 const fxLine = (x) => (x.fx.length ? `<div class="chipline">${fxChips(x)}</div>` : "");
 const roleBadge = (d) =>
   FEATURES.roles ? d.roles.map((r) => `<span class="badge role-${r.replace(/ /g, "")}">${esc(r)}</span>`).join("") : "";
-const fnTag = (x, n) => (FEATURES.roles && x.fn ? `<span class="tag fn fn-${x.fn[0]}">${esc(fnText(x))}${n ? `<b>×${n}</b>` : ""}</span>` : "");
+// x.fs = [[function, focus, weight], ...] when the effect has a secondary set: 75 / 25 (secondary dimmed) or 50 / 50
+const fnTag = (x, n) => (FEATURES.roles && x.fn ? `<span class="tag fn fn-${x.fn[0]}"${x.fs ? ` title="${x.fs.map((s) => s[2] * 100).join(" / ")}"` : ""}>${esc(fnText(x))}${n ? `<b>×${n}</b>` : ""}</span>`
+  + (x.fs ? `<span class="tag fn fn-${x.fs[1][0]}${x.fs[1][2] < x.fs[0][2] ? " fn2" : ""}">${esc(x.fs[1][0] + " · " + x.fs[1][1])}</span>` : "") : "");
 
 // fams: show the Families the Dude / relic belongs to (synergy lists)
 const famsOf = (x) => (x.t ? x.fam : x.fam ? [x.fam] : []);

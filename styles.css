@@ -115,6 +115,7 @@ h2 .tag { margin-left: 8px; vertical-align: middle; }
 .tag.fn-Support { --c: var(--teal); }
 .tag.fn-Healing { --c: var(--green); }
 .tag.fn-Utility { --c: var(--mustard); }
+.tag.fn.fn2 { opacity: .6; }
 
 .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(10, 6, 8, .6); display: flex; justify-content: center; }
 .overlay.hidden { display: none; }
