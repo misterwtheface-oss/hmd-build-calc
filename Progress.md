@@ -81,7 +81,7 @@
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
   - Missing HP has no feeders. User 2026-11-29: later, link effects that need an HP level to the heals that allow it; for now only mapped from code, no links (extract docs/hp_levels.md, tools/hp_levels.py); comes up in each effect's audit. Open there: Frankendude (no HP read found).
   - Held picks audit: revisit the done trinkets (ADHD .. Ear Gauges) on the new tags; Therapy, Shovel, Face Tattoo lost links.
-  - Dude audit: Agent revisited 2026-11-29 (relic priority + Effect role still to record). User 2026-11-29: next session general work on the tag structure first, then back to Agent; then Alien, then Cave Dude.
+  - Dude audit: Agent revisited 2026-11-29 (relic priority + Effect role still to record). User 2026-11-29: next session general work on the tag structure first, then back to Agent; then Alien, then Cave Dude. Farmer Dude taken out of order 2026-11-30: code side done ("I'm Fine" gates, every heal that triggers it and who it is credited to via extract tools/heal_sources.py, all 7 relics; Chore List never applies its 95% Toughness); user analysis, relic priority and Effect role still to come (extract docs/dude_audit.md § Farmer Dude). User 2026-11-30: next session back to general Function / Focus and edge work.
   - Findings marked *check in game* in extract docs/code_findings.md (Shadow Skin HP check, White Hat once per Hacker, Fuzzy Socks while thrown).
   - No relic-to-relic channel: Stasis Cube lengthens Andon Cord's buff (a finding only, no link).
   - Derived unit roles (synergy.roles, audit file only) lost their tooltip-text cues (ROLE_TEXT dropped); rebuild from code if the audit file is still used.
