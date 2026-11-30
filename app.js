@@ -74,11 +74,11 @@ const fxShown = (x) => x.fx.filter(fxLive);
 const PAIR = {}, GATE = {};
 {
   const { keys, names, fac, p, gsrc = [] } = H.pairs;
-  for (const [a, b, c, v, pf, cf, w, pg = [], cg = []] of p) {
+  for (const [a, b, c, v, pf, cf, w, pg = [], cg = [], pick = 0] of p) {
     const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}`, use = `${FACET[fac[cf]]} ${names[c]}`, wield = !!w;
     const g1 = pg.map((i) => names[i]), g2 = cg.map((i) => names[i]);
-    (PAIR[keys[a]] = PAIR[keys[a]] || []).push({ o: keys[b], ch: names[c], label: give, olabel: use, give: true, wield, g: g1, og: g2 });
-    (PAIR[keys[b]] = PAIR[keys[b]] || []).push({ o: keys[a], ch: names[c], label: use, olabel: give, give: false, wield, g: g2, og: g1 });
+    (PAIR[keys[a]] = PAIR[keys[a]] || []).push({ o: keys[b], ch: names[c], label: give, olabel: use, give: true, wield, g: g1, og: g2, pick });
+    (PAIR[keys[b]] = PAIR[keys[b]] || []).push({ o: keys[a], ch: names[c], label: use, olabel: give, give: false, wield, g: g2, og: g1, pick });
   }
   for (const [e, g, xs] of gsrc) (GATE[keys[e]] = GATE[keys[e]] || {})[names[g]] = xs.map((i) => keys[i]);
 }
@@ -92,12 +92,12 @@ function pairs2(k) {
   if (!P2) {
     P2 = {};
     const { keys, names, fac, p2 = [] } = H.pairs;
-    for (const [a, b, c, v, m, pf] of p2) {
+    for (const [a, b, c, v, m, pf, pick = 0] of p2) {
       const mid = keys[m], mx = itemOf(mid), via = ` · via ${(mx?.t ? mx.ab : mx?.name) || ""}`;   // a Dude: his ability
       const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}${via}`, use = `${FACET.reacts} ${names[c]}${via}`;
-      (P2[keys[a]] = P2[keys[a]] || []).push({ o: keys[b], mid, ch: names[c], label: give, olabel: use, give: true, two: true });
+      (P2[keys[a]] = P2[keys[a]] || []).push({ o: keys[b], mid, ch: names[c], label: give, olabel: use, give: true, two: true, pick });
       // the consumer side also keeps the provider's facet (src: Grant Evasion) for the Indirect synergies rows
-      (P2[keys[b]] = P2[keys[b]] || []).push({ o: keys[a], mid, ch: names[c], label: use, olabel: give, give: false, two: true,
+      (P2[keys[b]] = P2[keys[b]] || []).push({ o: keys[a], mid, ch: names[c], label: use, olabel: give, give: false, two: true, pick,
         src: [fac[pf], names[v], GIVE_SCOPE[keys[a] + "|" + names[v]] || "self"] });
     }
   }
@@ -644,7 +644,11 @@ function overlap(x, build, sec) {
   const withOffer = (e) => owner.has(e) || newFx.includes(e);
   const gate = (e, gs = [], n, has) => gs.reduce((a, g) => a * Math.min(1, (GATE[e]?.[g] || [])
     .filter((x) => x !== e && has(x)).reduce((t, x) => t + av(x, n), 0)), 1);
-  const lw = (l, a, n = n1, has = withOffer) => pw(a, l.o, n) * (l.two ? av(l.mid, n) : 1) * gate(a, l.g, n, has) * gate(l.o, l.og, n, has);
+  // a heal on one picked Dude (l.pick: how many it lands on) reaches a reader of one Dude's own heals as a share of the
+  // team's Dude types (user 2026-11-30: weigh by reach; extract tools/interaction_links.py pick)
+  const nTypes = types.length + (x.t && !types.includes(x.t) ? 1 : 0);
+  const reach = (l) => (l.pick ? Math.min(1, l.pick / Math.max(1, nTypes)) : 1);
+  const lw = (l, a, n = n1, has = withOffer) => pw(a, l.o, n) * (l.two ? av(l.mid, n) : 1) * gate(a, l.g, n, has) * gate(l.o, l.og, n, has) * reach(l);
   // the pool value of a set of effects (effect -> its row's owner) at pool size n: each pair once, under its receiver
   const poolValue = (own, n) => {
     const rows = new Map(), has = (m) => own.has(m);

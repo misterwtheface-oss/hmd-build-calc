@@ -62,15 +62,21 @@
   heals likely to overheal; ally-only Dash reactions; no Fatal Damage / Knock Out reaction pairs). Sim vs the old
   links: Healing leads 46% of builds (was 27%), synergy in build 88 (was 101; two-step chains not yet rebuilt). Old
   set: build_data.py --links v4. Extract docs/tag_taxonomy_plan.md § Status 2026-11-30 (2).
+- 2026-11-30 (3): Link review (user rulings). Max HP: only effects that turn Max HP into another output link to Max HP
+  givers (Bandoleer, Folding Chair, Explosive Innards, Bat Wings); heals, Temp Health and HP sets sized as a share of
+  Max HP, and Chestplate's threshold, keep the read but no link (4,044 -> 245 links). Healing weighs by reach (census
+  from code, extract data/heal_reach.json): a heal on one picked Dude (most injured, random, the one hit) counts toward
+  "when he is healed" effects as a share of the team's Dude types; a heal for one Dude type only no longer links to
+  other types. Two-step chains are back (8,352; B must run on the trigger A feeds). Sim: Healing leads 40% of builds
+  (was 46%), Attack Power 20% (16%), synergy in build 85.6 (88.4), relics with no partner 16% (11%). Extract
+  docs/tag_taxonomy_plan.md § Status 2026-11-30 (3).
 
 ## Open
-- [ ] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30, next session): Max HP reads (4,044
-  links, mostly heals sized on the target's Max HP) and Healing (1,334) likely over-link; sim shows Healing leading 46%
-  of drafted builds (was 27%). Review which reads are real synergies; extract tools/interaction_links.py,
-  data/interaction_links_report.txt, sim _scratch_hmd/linkcmp.
-- [ ] **Interaction links: two-step chains** (user 2026-11-30, next session): v5 has none (v4 had 15,071 at half
-  weight; synergy in build 101 -> 88). Rebuild links2 from interaction links (A feeds what triggers B, B causes what C
-  reacts to) in extract tools/interaction_links.py; build_data use_interaction_links sets links2 = [] today.
+- [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
+- [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
+- [ ] **Links follow-ups** (2026-11-30 (3)): Farmer and Frankendude (Blood Pump) move HP and call no heal(): retag
+  their Healing as HP Transfer (Farmer keeps Coffee Time's heal); user check whether Healing at 40% of lead channels
+  is right (any-Dude heal readers take every heal at full weight); relics with no partner rose to 16%.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
