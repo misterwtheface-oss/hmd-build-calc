@@ -16,33 +16,8 @@
   result, Necrodude check, A and B on, in-game glossary tooltips, held picks weigh sizes; detail in
   [Progress_2026-11-25.md](Progress_2026-11-25.md).
 
-- 2026-11-26: Draft role fill staged by pick (user: it weighed too high early, crowding out shared mechanics).
-  Role weight per Dude pick 0/3/3/40/100 (app.js ROLE.stage): the 2nd and 3rd Dude are chosen mostly on synergy, the
-  4th and 5th must cover every role, a secondary counting as covered (a primary still scores more). 300 simulated
-  drafts (tools/weight_preview.js; report extract docs/role_stage_2026-11-26.md): role fill overrules synergy on the
-  2nd / 3rd Dude 14% / 9% (was 35% / 33%); Act 1 teams with every role covered 54% (was 62%). Only 5 of 50 Dudes
-  have a secondary role, all mapped from code; none audited yet.
-
-- 2026-11-26 (2): Draft roles = our Functions (user), not the game's roles: Offense, Defense, Support, Healing.
-  Healing is a Function of its own, split off Support (Heal focus, 45 effects), shown green; Defense moved from olive
-  to a yellower tone. Each Dude's role is scored from his ability (3) and his own relics (1 each): primary = top,
-  secondary = next if it reaches 3 (extract tools/effect_roles.py); 22 Dudes now have a secondary (was 5). Simulated
-  drafts: Act 1 teams with every role covered 78% (was 54% on the game's roles); report extract
-  docs/role_functions_2026-11-26.md.
-- 2026-11-26 (3): Top trinkets cap by the trinket's own score (user, Baseball Bat revisit): a full trinket (10 Dudes)
-  keeps the Dudes who score it highest; the lowest moves to his next choice (extract held_picks.py assign(), deferred
-  acceptance, then the floor of 2). Alien no longer holds the Bat (0.94, one Probe link); Ghost does (2.57). 7 Dudes
-  changed; extract docs/held_picks_audit.md § Baseball Bat.
-
-- 2026-11-26 (4): Debuffs split by what they do (user): enemies take more damage = Offense · Debuff, enemies deal less
-  = Support · Debuff. Read from code (the enemy buff's stats, Toxin's buff = Attack Power down, the effect's variable
-  names; extract tools/code_tags.py debuff_side): 12 Support, 5 Offense, 3 mixed kept Offense until ruled (Veneers,
-  Psychic Hood, Saddle Horn). Roles moved: Assassin gains secondary Support, Explorer gains Support, Vampire loses
-  Offense.
-- 2026-11-26 (5): Top trinkets lower bound removed (user; was 2 per trinket, plus Bongos floor 1): extract
-  data/scoring_config.json picks.lower 0, floor cleared. Friendship Bracelet (Lich), Laser Pointer (Alien), Socialism
-  (Knight), Weighted Vest (Ghost) now sit on one Dude; Vampire, Cleric (x2), Broadcaster get back the pick the floor
-  displaced (only Vampire's cost anything, 2.67). Every trinket still on at least one Dude.
+- 2026-11-26: Draft role fill staged by pick, Draft roles = our Functions, Top trinkets cap / lower bound, debuffs
+  split by what they do; detail in [Progress_2026-11-26.md](Progress_2026-11-26.md).
 
 - 2026-11-28: Draft pool dilution reworked (user: dilution sank most Dude offers below zero, and sometimes no offer
   was proposed). Fix: the top offer is highlighted whatever its sign; a negative score draws an empty bar, not a full one.
@@ -89,6 +64,13 @@
   set: build_data.py --links v4. Extract docs/tag_taxonomy_plan.md § Status 2026-11-30 (2).
 
 ## Open
+- [ ] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30, next session): Max HP reads (4,044
+  links, mostly heals sized on the target's Max HP) and Healing (1,334) likely over-link; sim shows Healing leading 46%
+  of drafted builds (was 27%). Review which reads are real synergies; extract tools/interaction_links.py,
+  data/interaction_links_report.txt, sim _scratch_hmd/linkcmp.
+- [ ] **Interaction links: two-step chains** (user 2026-11-30, next session): v5 has none (v4 had 15,071 at half
+  weight; synergy in build 101 -> 88). Rebuild links2 from interaction links (A feeds what triggers B, B causes what C
+  reacts to) in extract tools/interaction_links.py; build_data use_interaction_links sets links2 = [] today.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):
