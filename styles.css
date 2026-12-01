@@ -301,7 +301,8 @@ html.kb .adder .search { padding: 6px 10px; }
 /* rail = the connector: granting effects connect out on the right, receiving ones take in on the left */
 .chiplink.fx-gives, .chiplink.fx-emits { border-right: 3px solid var(--teal); }
 .chiplink.fx-scales, .chiplink.fx-reacts, .chiplink.fx-boosts { border-left: 3px solid var(--mustard); }
-.chiplink.fx-none { color: #a5a2ad; border-color: var(--panel2); cursor: default; }
+.chiplink.fx-none { color: #a5a2ad; border-color: var(--panel2); }
+span.chiplink.fx-none { cursor: default; }
 .mini .fams { margin-left: auto; display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; }
 .mini .fams img { width: 18px; height: 18px; flex: 0 0 18px; }
 .ovl img { width: 20px; height: 20px; }

@@ -90,6 +90,14 @@
   pane lists Dudes in roster order with up / down arrows; a new Dude offer is scored at its best seat (bottom on a
   tie), minus the build's seat links it breaks ("Roster: below X" line), and Take puts him there. Lich > Trooper:
   Tennis 11.8 -> 7.3. Health: synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69.
+- 2026-12-01: Chips are interactions (user: replace the old v4 chips). Every effect card (Dude ability, relic,
+  trinket, food), the Team view and the Indirect synergies fold now show interaction leaves instead of v4 facets
+  ("Gain Evasion", "On Hit"): teal edge = produces, mustard edge = consumes, grey = no link runs through it; each
+  opens its leaf page. Family / Trinket / Food tiles, Common effects and Build effects count leaves. A leaf name in two
+  places shows the plain name on the more used one and adds its Family on the other (Attack Power · Enemy Damage Down).
+  Channel pages are gone (an old #ch: link opens the leaf). build_data ships a linked flag per interaction row (direct
+  links and either end of a two-step one). Links unchanged, health within tolerance. Still v4: the Draft's link labels
+  ("Grant Evasion" / "On Hit" via the facet verbs) and the item fx data behind them.
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.

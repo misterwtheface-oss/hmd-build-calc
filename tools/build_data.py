@@ -395,13 +395,31 @@ def main():
             errors.append("font license missing " + src)
     # interactions (extract tools/interactions.py, user 2026-11-30): what each effect produces / consumes, placed in
     # Category > Family > leaf. tree = [[category, [[family, [produced leaves], [consumed leaves]], ...]], ...];
-    # fx = effect key -> [[0 produces | 1 consumes, category, family, leaf, party], ...]
+    # fx = effect key -> [[0 produces | 1 consumes, category, family, leaf, party, linked], ...], one row per direction
+    # and leaf (the first row's party); linked = 1 when a shipped link (direct, or either end of a two-step one) runs through that leaf of this effect
     IX = json.load(open(os.path.join(X, "data", "interactions.json"), encoding="utf-8"))
     shipped = {"dude:" + d["t"] for d in dudes} | {"relic:" + r["id"] for r in relics} | \
               {p + ":" + x["id"] for p, xs in (("trinket", trinkets), ("food", food), ("foodstat", foodstats)) for x in xs}
-    ix_fx = {k: [[int(r["dir"] == "consumes"), r["category"], r["family"], r["leaf"], r["party"]] for r in rows]
-             for k, rows in IX["effects"].items() if rows and k in shipped}
-    ix = {"tree": [[c["category"], [[f["family"], list(f["produces"]), list(f["consumes"])] for f in c["families"]]]
+    ix_live = set()
+    for l in syn["links"]:
+        if l["ch"] in kept and unit[l["from"]] != unit[l["to"]]:
+            ix_live |= {(l["from"], 0, l["via"]), (l["to"], 1, l["ch"])}
+    for l in syn.get("links2", []):
+        if l["ch"] in kept:
+            ix_live |= {(l["from"], 0, l["via"]), (l["mid"], 0, l["ch"]), (l["to"], 1, l["ch"])}
+    ix_fx = {}
+    for k, rows in IX["effects"].items():
+        if k not in shipped:
+            continue
+        seen = {}
+        for r in rows:
+            d = int(r["dir"] == "consumes")
+            leaf = CH_SHORT.get(r["leaf"], r["leaf"])   # codex short names, as on the links (Temp Health)
+            seen.setdefault((d, r["category"], r["family"], leaf), [r["party"], int((k, d, leaf) in ix_live)])
+        if seen:
+            ix_fx[k] = [[*key, *v] for key, v in seen.items()]
+    short = lambda ls: [CH_SHORT.get(l, l) for l in ls]
+    ix = {"tree": [[c["category"], [[f["family"], short(f["produces"]), short(f["consumes"])] for f in c["families"]]]
                    for c in IX["tree"]], "fx": ix_fx}
     if errors:
         print("\n".join("ERROR " + m for m in errors))

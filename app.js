@@ -43,11 +43,6 @@ const refsTo = (key) => H.refs.filter((e) => e.b === key);
 // relics, one Family / universal / Promoter relic, or one Trinket. Rare channels (Taunt, Block) weigh more than common ones.
 const unitOf = (x) => (x.t ? "dude:" + x.t : x.pool === "dude" ? "dude:" + x.dude : keyOf(x));
 const CH = Object.fromEntries(H.chans.map((c) => [c.id, c]));
-// the channel page an effect's channel links through: itself, the event its stat causes (Deflection -> Deflect), or
-// the channel its value comes from (Crit Damage <- Crit Chance: that chip receives)
-const chOf = (c) => (CH[c] ? c : H.via[c] || H.cvia[c]);
-// a facet links when its channel does and this effect has a link through it (fx[3] = 0: none, e.g. a self debuff)
-const fxLive = (f) => f[3] !== 0 && chOf(f[1]);
 const chWeight = (c) => CH[c]?.r || 0;
 const SYN = {};
 for (const [a, b, score, chs] of H.syn) {
@@ -64,8 +59,6 @@ for (const [pre, xs, id] of [["dude:", H.dudes, "t"], ["relic:", H.relics, "id"]
   ["food:", H.food, "id"], ["foodstat:", H.foodstats, "id"]])
   for (const x of xs) for (const [f, c, s] of x.fx || []) if (f === "gives" && s !== "self") GIVE_SCOPE[pre + x[id] + "|" + c] = s;
 const verb = (f, k, c) => (f === "gives" && GIVE_SCOPE[k + "|" + c] ? GRANT : FACET[f]);
-// channels an effect touches that link to another unit (shown as chips; the facet verb says how)
-const fxShown = (x) => x.fx.filter(fxLive);
 // effect-level pairs (build_data.py): effect key -> [{o: other effect, ch, label: this side's facet, olabel: the other's,
 // give: this side provides the channel, so the other side (its consumer) receives it; wield: a trinket link that
 // holds only when the trinket is bound to that Dude; g / og: the gates of this side's facet / the other's}]
@@ -98,9 +91,9 @@ function pairs2(k) {
       const mid = keys[m], mx = itemOf(mid), via = ` · via ${(mx?.t ? mx.ab : mx?.name) || ""}`;   // a Dude: his ability
       const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}${via}`, use = `${FACET.reacts} ${names[c]}${via}`;
       (P2[keys[a]] = P2[keys[a]] || []).push({ o: keys[b], mid, ch: names[c], label: give, olabel: use, give: true, two: true, pick });
-      // the consumer side also keeps the provider's facet (src: Grant Evasion) for the Indirect synergies rows
+      // the consumer side also keeps the provider and its leaf (src: [Golden Glove's feeder, Evasion]) for the Indirect synergies rows
       (P2[keys[b]] = P2[keys[b]] || []).push({ o: keys[a], mid, ch: names[c], label: use, olabel: give, give: false, two: true, pick,
-        src: [fac[pf], names[v], GIVE_SCOPE[keys[a] + "|" + names[v]] || "self"] });
+        src: [keys[a], names[v]] });
     }
   }
   return P2[k] || [];
@@ -115,7 +108,6 @@ const chBase = (c) => c.replace(/\|2$/, "");
 const chRank = (c) => chWeight(chBase(c)) * (c.endsWith("|2") ? HALF : 1);
 // the effects of a unit: a Dude's ability with every relic of his pool (he can hold them all), or one relic
 const effectsOfUnit = (u) => (u.startsWith("dude:") ? [u, ...relicsOfDude(u.slice(5)).map((r) => "relic:" + r.id)] : [u]);
-const fxLabel = ([f, c, s]) => `${f === "gives" && s && s !== "self" ? GRANT : FACET[f]} ${c}${s === "enemy" ? " · enemy" : ""}`;
 
 // Role = the game's own list on the Dude (Tank, AOE, Single Target, Healing, Control).
 // Function / Focus = our category on each effect (ability or relic), from code: x.fn = [function, focus] | null
@@ -130,10 +122,11 @@ const FN_ORDER = ["Offense · Single", "Offense · Area", "Offense · Debuff", "
   "Healing · Save", "Healing · Summon"];
 const fnRank = (k) => (FN_ORDER.indexOf(k) + FN_ORDER.length + 1) % (FN_ORDER.length + 1);   // k = "Function · Focus"
 
+// how many of these effects touch each interaction leaf through a link, most first: [label, n, leaf id]
 function itemEffects(items, n) {
-  const count = {};
-  for (const x of items) for (const [, c] of fxShown(x)) count[c] = (count[c] || 0) + 1;
-  return Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([c, v]) => [c, v, chOf(c)]);
+  const count = new Map();
+  for (const x of items) for (const id of new Set(ixRows(keyOf(x)).filter((r) => r[5]).map(ixId))) count.set(id, (count.get(id) || 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([id, v]) => [ixLabel(id), v, id]);
 }
 function familyEffects(f, n) {
   const members = membersOf(f).map((d) => d.t);
@@ -144,11 +137,11 @@ const bar = (v, max) => `<span class="bar"><i style="width:${max > 0 ? Math.max(
 function effectList(f, n, big) {
   return effectBars(familyEffects(f, n), big);
 }
-// entries [label, n, channel (defaults to the label)]; every bar shows its n
+// entries [label, n, interaction leaf id]; every bar shows its n
 function effectBars(eff, big) {
   const max = Math.max(0, ...eff.map((e) => e[1]));
   return `<div class="effects${big ? " big" : ""}">${eff
-    .map(([k, v, c = k]) => `<span class="eff"${big ? ` data-open="ch:${encodeURIComponent(c)}"` : ""}><span>${esc(k)}</span><b>${v}</b>${bar(v, max)}</span>`)
+    .map(([k, v, c]) => `<span class="eff"${big ? ` data-open="ix:${encodeURIComponent(c)}"` : ""}><span>${esc(k)}</span><b>${v}</b>${bar(v, max)}</span>`)
     .join("")}</div>`;
 }
 // Interactions (extract tools/interactions.py, user 2026-11-30): every effect produces and / or consumes an event, a
@@ -156,12 +149,37 @@ function effectBars(eff, big) {
 // [effects producing it, effects consuming it]
 const IX_DIR = ["Produces", "Consumes"];
 const IX_BY = new Map();
+const ixId = ([, c, f, leaf]) => `${c}|${f}|${leaf}`;
+const ixRows = (k) => H.ix.fx[k] || [];
 for (const [k, rows] of Object.entries(H.ix.fx))
-  for (const [d, c, f, leaf] of rows) {
-    const id = `${c}|${f}|${leaf}`;
+  for (const r of rows) {
+    const id = ixId(r);
     if (!IX_BY.has(id)) IX_BY.set(id, [new Set(), new Set()]);
-    IX_BY.get(id)[d].add(k);
+    IX_BY.get(id)[r[0]].add(k);
   }
+// a leaf name in two places (Attack Power: Attack, Enemy Damage Down): the one more effects touch keeps the plain
+// name, the other adds its Family, or its Category when the Family names match too (HP Set: Damage Taken / Healing)
+const LEAF_IDS = {};
+for (const [c, fams] of H.ix.tree) for (const [f, prod, cons] of fams)
+  for (const l of new Set([...prod, ...cons])) (LEAF_IDS[l] = LEAF_IDS[l] || []).push(`${c}|${f}|${l}`);
+const ixUse = (id) => (IX_BY.get(id) || []).reduce((n, s) => n + s.size, 0);
+for (const ids of Object.values(LEAF_IDS)) ids.sort((a, b) => ixUse(b) - ixUse(a));
+function ixLabel(id) {
+  const [c, f, leaf] = id.split("|"), same = LEAF_IDS[leaf] || [];
+  if (same[0] === id) return leaf;
+  return `${leaf} · ${same.filter((o) => o.split("|")[1] === f).length > 1 ? c : f}`;
+}
+// an effect's interaction chips (rows [dir, category, family, leaf, party, linked]): produced leaves (teal edge), consumed
+// leaves (mustard edge), then the ones no link runs through (grey); each opens its leaf page
+const ixFxChip = (r) => `<button class="chiplink kw ${r[5] ? `fx-${r[0] ? "reacts" : "gives"}` : "fx-none"}" data-open="ix:${encodeURIComponent(ixId(r))}">${esc(ixLabel(ixId(r)))}</button>`;
+const ixSide = (r) => (r[5] ? r[0] : 2);
+const ixChips = (k) => ixRows(k).map((r, i) => [r, i]).sort((a, b) => ixSide(a[0]) - ixSide(b[0]) || a[1] - b[1]).map(([r]) => ixFxChip(r)).join("");
+const ixLine = (x) => (ixRows(keyOf(x)).length ? `<div class="chipline">${ixChips(keyOf(x))}</div>` : "");
+// the chip of one leaf an effect produces / consumes, by leaf name (a link names only the leaf)
+const ixLeafChip = (k, d, leaf) => {
+  const r = ixRows(k).find((x) => x[0] === d && x[3] === leaf);
+  return r ? ixFxChip(r) : LEAF_IDS[leaf] ? ixFxChip([d, ...LEAF_IDS[leaf][0].split("|"), "", 1]) : `<span class="chiplink kw fx-none">${esc(leaf)}</span>`;
+};
 const ixChip = (id, leaf) => `<button class="chiplink kw" data-open="ix:${encodeURIComponent(id)}">${esc(leaf)}</button>`;
 // produced / consumed leaves of a Family, each a chip opening its page; keep = the leaves to show (all by default)
 const ixCols = (c, f, by, keep) => `<div class="ecols">${[0, 1].map((d) => {
@@ -231,14 +249,14 @@ function twoStep(id, own) {
       if (l.give || own.includes(l.o) || !itemOf(l.o) || !itemOf(l.mid)) continue;
       const r = by.get(l.mid) || { mid: l.mid, ch: new Set(), src: new Map() };
       r.ch.add(l.ch);
-      r.src.set(fxLabel(l.src), l.src);
+      if (!r.src.has(l.src[1])) r.src.set(l.src[1], l.src);
       by.set(l.mid, r);
     }
     const rows = [...by.values()].sort((a, b) => Math.max(...[...b.ch].map(chWeight)) - Math.max(...[...a.ch].map(chWeight)) || byName(itemOf(a.mid), itemOf(b.mid)));
     const x = itemOf(k);
     return rows.length ? `<div class="fxrow ihead">${iconBtn(k)}<span>${esc(x.t ? x.ab : x.name)}</span></div>${rows
-      .map((r) => `<div class="irow">${midChip(r.mid)}<span class="chipline">${[...r.ch].map((c) => fxChip(["emits", c])).join("")}</span>
-        <span class="ifrom">from</span><span class="chipline">${[...r.src.values()].map(fxChip).join("")}</span></div>`).join("")}` : "";
+      .map((r) => `<div class="irow">${midChip(r.mid)}<span class="chipline">${[...r.ch].map((c) => ixLeafChip(r.mid, 0, c)).join("")}</span>
+        <span class="ifrom">from</span><span class="chipline">${[...r.src.values()].map(([p, v]) => ixLeafChip(p, 0, v)).join("")}</span></div>`).join("")}` : "";
   }).join("");
   return fold("two:" + id, "Indirect synergies", groups);
 }
@@ -253,16 +271,6 @@ const poolIcon = (r) =>
 
 const dudeChip = (t) => (DUDE[t] ? `<button class="chiplink" data-open="dude:${t}">${img(DUDE[t].icon, DUDE[t].name)}${esc(DUDE[t].name)}</button>` : "");
 const famChip = (f) => (FAM[f] ? `<button class="chiplink" data-open="family:${f}">${famIcon(f)}${esc(FAM[f].name)}</button>` : "");
-// an effect on a linked channel opens it; one nothing else gives / uses (Toughness ...) is a plain grey chip.
-// Order: granting (Gives, Triggers), then receiving (Scales, On, Boosts), then no interaction
-const fxChip = (f) => (fxLive(f) ? `<button class="chiplink kw fx-${receives(f) ? "reacts" : f[0]}" data-open="ch:${encodeURIComponent(chOf(f[1]))}">${esc(fxLabel(f))}</button>`
-  : `<span class="chiplink kw fx-none">${esc(fxLabel(f))}</span>`);
-const GRANTS = new Set(["gives", "emits"]);
-const receives = (f) => !GRANTS.has(f[0]) || (!CH[f[1]] && !H.via[f[1]] && H.cvia[f[1]]);
-const fxSide = (f) => (!fxLive(f) ? 2 : receives(f) ? 1 : 0);
-const fxAll = (x) => x.fx.map((f, i) => [f, i]).sort((a, b) => fxSide(a[0]) - fxSide(b[0]) || a[1] - b[1]).map(([f]) => f);
-const fxChips = (x) => fxAll(x).map(fxChip).join("");
-const fxLine = (x) => (x.fx.length ? `<div class="chipline">${fxChips(x)}</div>` : "");
 const roleBadge = (d) =>
   FEATURES.roles ? d.roles.map((r) => `<span class="badge role-${r.replace(/ /g, "")}">${esc(r)}</span>`).join("") : "";
 // x.fs = [[function, focus, weight], ...] when the effect has a secondary set: 75 / 25 (secondary dimmed) or 50 / 50
@@ -916,8 +924,8 @@ const fxOpen = new Set();
 const fold = (id, label, body, open) => (body ? `<details class="fxlist" data-fxlist="${id}"${open || fxOpen.has(id) ? " open" : ""}><summary>${label}</summary>${body}</details>` : "");
 function teamHtml(id, mine, team, counts, stats = []) {
   const theirs = new Set([...team.flatMap((o) => ownOf(o, counts)), ...groupPicks(counts)].filter((k) => !mine.includes(k)));
-  const fx = mine.filter((k) => itemOf(k).fx.length)
-    .map((k) => `<div class="fxrow">${iconBtn(k)}<span class="chipline">${fxChips(itemOf(k))}</span></div>`).join("");
+  const fx = mine.filter((k) => ixRows(k).length)
+    .map((k) => `<div class="fxrow">${iconBtn(k)}<span class="chipline">${ixChips(k)}</span></div>`).join("");
   const edges = holders(mine, (k) => theirs.has(k));
   const body = fx + holderRows(edges);
   const html = fold(id + "|stats", "Base stats", statTable(stats)) + fold(id, "Effects", body);
@@ -1013,7 +1021,7 @@ function offer(key) {
 // full relic container: header (opens the relic), its effect text and its synergy tags
 function relicCard(r) {
   return `<div class="rcard"><button class="rhead" data-open="${keyOf(r)}">${img(r.icon, r.name)}<span>${r.pr ? `<b class="rank">#${r.pr}</b>` : ""}${esc(r.name)}</span>${fnTag(r)}</button>
-    <div class="rdesc">${renderSegs(r.seg, keyOf(r))}</div>${FEATURES.synergy ? fxLine(r) : ""}</div>`;
+    <div class="rdesc">${renderSegs(r.seg, keyOf(r))}</div>${FEATURES.synergy ? ixLine(r) : ""}</div>`;
 }
 
 // draft action in the detail sheet's header bar (Dude and relic pages)
@@ -1062,7 +1070,7 @@ function dudeView(t) {
     ${statTable(d.stats, DUDE_STAT_MAX)}
     ${FEATURES.roles ? section("Effect functions", fnRows ? `<div class="effects big">${fnRows}</div>` : "") : ""}
     ${syn ? section("Interactions", ixBars(t)) : ""}
-    ${section("Intrinsic effect", d.ab || d.seg.length ? `<div class="desc">${d.ab ? `<div class="ab">${esc(d.ab)}${fnTag(d)}</div>` : ""}${renderSegs(d.seg, keyOf(d))}${syn ? fxLine(d) : ""}</div>` : "")}
+    ${section("Intrinsic effect", d.ab || d.seg.length ? `<div class="desc">${d.ab ? `<div class="ab">${esc(d.ab)}${fnTag(d)}</div>` : ""}${renderSegs(d.seg, keyOf(d))}${syn ? ixLine(d) : ""}</div>` : "")}
     ${section("Relics", relicCards(relics))}
     ${section("Top trinkets", grid((d.picks?.tr || []).map((id, i) => mini(TRINKET[id], "#" + (i + 1)))))}
     ${section("Top food", grid((d.picks?.fd || []).map((id, i) => mini(FOOD[id], "#" + (i + 1)))))}
@@ -1084,7 +1092,7 @@ function relicView(id) {
   const linked = (H.links[key] || []).filter(([u]) => unitItem(u)).map(([u, score, chs]) => partnerMini({ u, score, chs }));
   const syn = FEATURES.synergy;
   return `<div class="hero">${img(r.icon, r.name)}<div><h2>${esc(r.name)}${fnTag(r)}</h2><div class="meta">${pool}</div></div></div>
-    <div class="desc">${renderSegs(r.seg, keyOf(r))}${syn ? fxLine(r) : ""}</div>
+    <div class="desc">${renderSegs(r.seg, keyOf(r))}${syn ? ixLine(r) : ""}</div>
     ${syn ? section("Synergies", grid(linked)) : ""}
     ${syn ? twoStep(key, [key]) : ""}
     ${section("Names", grid(refs))}`;
@@ -1108,18 +1116,8 @@ function familyView(f) {
     ${perDude}`;
 }
 
-// a channel: the effects that give / trigger it and the effects that scale with / react to it
-function chView(c) {
-  const ch = CH[c];
-  if (!ch) return null;
-  const side = (keys) => {
-    const xs = keys.map(itemOf).filter(Boolean).sort(byName);
-    return grid(xs.map((x) => mini(x, x.t ? "" : esc(poolLabel(x) || ""), true)));
-  };
-  return `<div class="hero"><div><h2>${esc(c)}</h2></div></div>
-    ${section(ch.stat ? "Give" : "Trigger", side(ch.prov))}
-    ${section(ch.stat ? "Scale with it" : "React to it", side(ch.use))}`;
-}
+// an old channel link (#ch:Dash) opens its interaction leaf
+const chView = (c) => ixView(LEAF_IDS[c]?.[0]);
 
 // held picks the other way round: the Dudes whose top 4 (picks.tr / picks.fd) hold this trinket / meal, one row per placement
 const pickedBy = (k, id) => [0, 1, 2, 3].map((i) => [i, dudesSorted.filter((d) => d.picks?.[k][i] === id)]).filter(([, ds]) => ds.length)
@@ -1131,7 +1129,7 @@ function trinketView(id) {
   if (!t) return null;
   const linked = (H.links["trinket:" + id] || []).filter(([u]) => unitItem(u)).map(([u, score, chs]) => partnerMini({ u, score, chs }));
   return `<div class="hero">${img(t.icon, t.name)}<div><h2>${esc(t.name)}</h2><div class="meta"><button class="chiplink" data-open="stash:all">${poolIcon(t)}Trinket Stash</button></div></div></div>
-    <div class="desc">${renderSegs(t.seg, keyOf(t))}${FEATURES.synergy ? fxLine(t) : ""}</div>
+    <div class="desc">${renderSegs(t.seg, keyOf(t))}${FEATURES.synergy ? ixLine(t) : ""}</div>
     ${section("Recommended on", pickedBy("tr", id))}
     ${FEATURES.synergy ? section("Synergies", grid(linked)) + twoStep("trinket:" + id, ["trinket:" + id]) : ""}`;
 }
@@ -1149,7 +1147,7 @@ function foodView(id) {
   if (!m) return null;
   const linked = (H.links["food:" + id] || []).filter(([u]) => unitItem(u)).map(([u, score, chs]) => partnerMini({ u, score, chs }));
   return `<div class="hero">${img(m.icon, m.name)}<div><h2>${esc(m.name)}</h2><div class="meta"><button class="chiplink" data-open="meals:all">${poolIcon(m)}Food Dude</button></div></div></div>
-    <div class="desc">${renderSegs(m.seg)}${FEATURES.synergy ? fxLine(m) : ""}</div>
+    <div class="desc">${renderSegs(m.seg)}${FEATURES.synergy ? ixLine(m) : ""}</div>
     ${section("Recommended on", pickedBy("fd", id))}
     ${FEATURES.synergy ? section("Synergies", grid(linked)) + twoStep("food:" + id, ["food:" + id]) : ""}`;
 }
