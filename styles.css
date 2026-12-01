@@ -57,6 +57,9 @@ main { padding: 10px 12px 24px; max-width: 900px; margin: 0 auto; }
 }
 .fchip[aria-pressed="true"] { border-color: var(--mustard); background: var(--brown); }
 .fchip img { width: 18px; height: 18px; }
+.ixmodes { margin: 4px 0 8px; }
+h3.ixg { margin-top: 16px; }
+h3.ixg .chiplink { font-size: 15px; }
 
 .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 @media (min-width: 640px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -220,14 +220,49 @@ function ixTree(q) {
     return body ? fold(`ixt:${c}`, esc(c), `<div class="ixfams">${body}</div>`, q) : "";
   }).join("");
 }
-// one leaf: the effects that produce it and the effects that consume it
+// one leaf: the effects that produce it and the effects that consume it, grouped three ways (user 2026-12-01; the
+// choice holds across leaf pages): Producer / Consumer, Dude / Family (who owns the effect), Self / Team (whose stat or
+// event it is, extract interactions side); under a Dude / Family or Self / Team group its Produces / Consumes rows
+const IX_MODES = [["dir", "Producer / Consumer"], ["owner", "Dude / Family"], ["side", "Self / Team"]];
+const IX_MODE_KEY = "hmd.ixmode";
+let ixMode = (() => { try { return localStorage.getItem(IX_MODE_KEY); } catch (e) { return null; } })();
+if (!IX_MODES.some(([m]) => m === ixMode)) ixMode = "dir";
+const SIDES = [["self", "Self"], ["ally", "Team"], ["enemy", "Enemy"], ["run", "Run"], ["none", "Not decoded"]];
+// the group an effect belongs to: its Dude (ability and own relics), its relic Family / source, the Trinket Stash or
+// the Food Dude -> [sort key, header html]
+function ixOwner(k) {
+  const x = itemOf(k), src = (o, i, html) => [`${o}|${i}`, html];
+  if (x.t) return src(0, x.name, dudeChip(x.t));
+  if (k.startsWith("relic:")) {
+    if (x.pool === "dude") return src(0, DUDE[x.dude]?.name, dudeChip(x.dude));
+    if (x.pool === "family") return src(1, FAM[x.fam]?.name, famChip(x.fam));
+    return src(2, x.pool, `<button class="chiplink" data-open="family:global">${poolIcon(x)}${esc(poolLabel(x))}</button>`);
+  }
+  if (k.startsWith("trinket:")) return src(3, "", `<button class="chiplink" data-open="stash:all">${poolIcon(x)}Trinket Stash</button>`);
+  return src(4, "", `<button class="chiplink" data-open="meals:all">${img(H.pools.food.icon, "Food")}Food Dude</button>`);
+}
 function ixView(id) {
   const by = IX_BY.get(id);
   if (!by) return null;
   const [c, f, leaf] = id.split("|");
-  const side = (keys) => grid([...keys].map(itemOf).filter(Boolean).sort(byName).map((x) => mini(x, x.t ? "" : esc(poolLabel(x) || ""), true)));
+  const minis = (keys, sub) => grid([...keys].map(itemOf).filter(Boolean).sort(byName).map((x) => (sub ? mini(x, x.t ? "" : esc(poolLabel(x) || ""), true) : mini(x))));
+  // one group: its Produces / Consumes rows (keys per direction)
+  const dirRows = (ks, sub) => ks.map((keys, d) => (keys.size ? `<div class="meta"><span class="lbl">${IX_DIR[d]}</span></div>${minis(keys, sub)}` : "")).join("");
+  let body;
+  if (ixMode === "dir") body = section(IX_DIR[0], minis(by[0], true)) + section(IX_DIR[1], minis(by[1], true));
+  else {
+    const groups = new Map();   // group key -> {head, ks: [produces, consumes]}
+    const put = (g, head, d, k) => (groups.get(g) || groups.set(g, { head, ks: [new Set(), new Set()] }).get(g)).ks[d].add(k);
+    for (const d of [0, 1]) for (const k of by[d]) {
+      if (ixMode === "owner") { const [g, head] = ixOwner(k); put(g, head, d, k); continue; }
+      const r = ixRows(k).find((x) => x[0] === d && ixId(x) === id);
+      for (const sd of r?.[6] || ["none"]) put(String(SIDES.findIndex(([v]) => v === sd)).padStart(2, "0"), esc(SIDES.find(([v]) => v === sd)?.[1] || sd), d, k);
+    }
+    body = [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([, g]) => `<h3 class="ixg">${g.head}</h3>${dirRows(g.ks, ixMode === "side")}`).join("");
+  }
+  const modes = `<div class="chips ixmodes">${IX_MODES.map(([m, n]) => `<button class="fchip" data-ixmode="${m}" aria-pressed="${ixMode === m}">${n}</button>`).join("")}</div>`;
   return `<div class="hero"><div><h2>${esc(leaf)}</h2><div class="meta"><span class="lbl">${esc(c)} › ${esc(f)}</span></div></div></div>
-    ${section(IX_DIR[0], side(by[0]))}${section(IX_DIR[1], side(by[1]))}`;
+    ${modes}${body}`;
 }
 
 // partner units of a unit (Dudes or standalone relics), strongest first, each with the channels that join them
@@ -1268,6 +1303,16 @@ document.addEventListener("click", (e) => {
     if (!inside || e.target.closest("[data-glclose]")) return closeGloss();
     if (!e.target.closest("[data-open]")) return;
     closeGloss();
+  }
+  const im = e.target.closest("[data-ixmode]");
+  if (im) {
+    // a leaf page regrouped in place (scroll kept)
+    ixMode = im.dataset.ixmode;
+    try { localStorage.setItem(IX_MODE_KEY, ixMode); } catch (err) { /* storage off */ }
+    const y = $(".sheet").scrollTop, html = ixView(decodeURIComponent(location.hash.slice(1)).replace(/^ix:/, ""));
+    if (html) $("#detail").innerHTML = html;
+    $(".sheet").scrollTop = y;
+    return;
   }
   const tab = e.target.closest("[data-tab]");
   if (tab) {

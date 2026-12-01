@@ -101,6 +101,12 @@
   (mustard = consumes, teal = produces, opens the leaf page; a two-step pair adds "via <middle effect>") instead of the
   facet verbs ("Grant Evasion", "On Hit"). The v4 facets, via / cvia maps and facet names no longer ship (data.js
   1.80 -> 1.71 MB); build_data --links v4 still builds the old link set for comparison. Scores unchanged.
+- 2026-12-01 (3): Leaf pages grouped three ways (user): Producer / Consumer (as before), Dude / Family (the Dude
+  owning the ability or Dude relic, the relic's Family, Universal / Promoter, Trinket Stash, Food Dude) and Self / Team
+  (whose stat or event: extract interactions side self / ally, plus Enemy, Run, Not decoded), each group split into
+  Produces / Consumes; the choice holds across leaf pages (localStorage hmd.ixmode). build_data ships every row's
+  sides. Open: 332 rows have no decoded side (217 in Abilities & Summons: party = the ability, host, target,
+  unresolved), so 64 of 120 leaves show a "Not decoded" group.
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.

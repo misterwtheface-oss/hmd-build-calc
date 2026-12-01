@@ -395,8 +395,8 @@ def main():
             errors.append("font license missing " + src)
     # interactions (extract tools/interactions.py, user 2026-11-30): what each effect produces / consumes, placed in
     # Category > Family > leaf. tree = [[category, [[family, [produced leaves], [consumed leaves]], ...]], ...];
-    # fx = effect key -> [[0 produces | 1 consumes, category, family, leaf, party, linked], ...], one row per direction
-    # and leaf (the first row's party); linked = 1 when a shipped link (direct, or either end of a two-step one) runs through that leaf of this effect
+    # fx = effect key -> [[0 produces | 1 consumes, category, family, leaf, party, linked, [sides]], ...], one row per
+    # direction and leaf (the first row's party; sides = every row's side: self / ally / enemy / run / none); linked = 1 when a shipped link (direct, or either end of a two-step one) runs through that leaf of this effect
     IX = json.load(open(os.path.join(X, "data", "interactions.json"), encoding="utf-8"))
     shipped = {"dude:" + d["t"] for d in dudes} | {"relic:" + r["id"] for r in relics} | \
               {p + ":" + x["id"] for p, xs in (("trinket", trinkets), ("food", food), ("foodstat", foodstats)) for x in xs}
@@ -415,7 +415,9 @@ def main():
         for r in rows:
             d = int(r["dir"] == "consumes")
             leaf = CH_SHORT.get(r["leaf"], r["leaf"])   # codex short names, as on the links (Temp Health)
-            seen.setdefault((d, r["category"], r["family"], leaf), [r["party"], int((k, d, leaf) in ix_live)])
+            row = seen.setdefault((d, r["category"], r["family"], leaf), [r["party"], int((k, d, leaf) in ix_live), []])
+            if (r["side"] or "none") not in row[2]:
+                row[2].append(r["side"] or "none")
         if seen:
             ix_fx[k] = [[*key, *v] for key, v in seen.items()]
     short = lambda ls: [CH_SHORT.get(l, l) for l in ls]
