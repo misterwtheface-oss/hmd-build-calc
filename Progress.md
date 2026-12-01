@@ -49,14 +49,36 @@
   tolerance or any list change is flagged and post-flight fails until accepted with a reason (history table
   tools/health_history.md; rule HMD-health). The Draft simulation is now shared (tools/sim_core.js).
 
+- 2026-11-30 (5): Link and tag fixes (user rulings). Farmer / Frankendude donations = HP Transfer (Siphon, a
+  Healing-group tag; rulings kept Healing · Heal). Overheal = a heal reaction that needs an overheal (Ring of
+  Shielding links once); a stat feeding through the event it causes links once (Ice Bath); one link per producer output
+  when an effect both reacts and scales (1,053 doubles cut, 735 in Damage Dealt); own-kit heal reads link nothing
+  outside (Morphine, Clerical Error, Coffee Time, Cleric, Holy Symbol); Healing Received now reads heals on its target.
+  Every-Skeledude relics (Flaming Skull, Frenzy Stone, Calcium Pills) take Skeledudes summoned by any unit; Ranch
+  revives (Bag of Bones, RTO Mandate) feed knock-out reactions and unconscious counters, not in-battle saves; Incident
+  Calendar and Stasis Cube (Andon Cord's block, no link by user) take no knock-out links. HP Level: "stay topped off"
+  (Shadow Skin, Therapy, Organ Donor List) fed by top-off heals / equalizing; "dip below safely" (Odin Statue, Blood
+  Siphon, Smoke Bomb, Force Field, Rage Bait, Neckbrace) fed by low-only heals (Explorer, Bandage, Chef, Half-Full
+  Glass, Hardtack); top-off -> dip pairs recorded as `against` (Draft malus later); saves, knock-out reactions (Living
+  Will) and enemy HP are out. Relic code inside Dude routines moved to the relic (extract tools/atoms.py
+  RELIC_BLOCK_READ, finder tools/relic_blocks.py): Backboard, Cutlass, Nebulizer, Doubles Alley, Bass Drum, Special
+  Sauce, Hammer Belt, Marrow Leech, Morphine; rulings Construction 75/25 Defense · Taunt / Offense, Lich 75/25
+  Defense · Mitigation (damage storing, hand atom) / Healing · Heal, Nebulizer Offense · Single. Health: kit relics
+  count as partnered with their Dude (measure only); shrinking leaf lists auto-pass. Own value (Function x role need x
+  reach) built in the Draft and parked at w 0. Accepted: synergy in build 73.6, Healing leads 40%.
+
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
-- [ ] **Links follow-ups** (2026-11-30 (3)): Farmer and Frankendude (Blood Pump) move HP and call no heal(): retag
-  their Healing as HP Transfer (Farmer keeps Coffee Time's heal); user check whether Healing at 40% of lead channels
-  is right (any-Dude heal readers take every heal at full weight); relics with no partner rose to 16% (now tracked by
-  tools/health.js; new with no partner at all: Bear Back, Everburning Torch, Exfiltrate.exe, Golden Parachute); held
-  picks (top-4 trinkets / food) are not yet re-run on the v5 links.
+- [ ] **Links follow-ups** (2026-11-30 (5)): Healing-led builds rose 32% -> 40% with the relic moves (unverified
+  cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user): next Bear
+  Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
+  tools/relic_blocks.py misses value x relic_owned() and setup flags / buff slots (gap logged); held picks not yet
+  re-run on the v5 links.
+- [ ] **Own value** (user 2026-11-30, parked at OWN.w 0 in app.js): pick a reach option (keep 1 / 1.5 / 2; narrower
+  gap; reach per role), then w; decoded sizes are the target state; trinkets / food carry no Function in the site data.
+- [ ] **Draft malus** (user 2026-11-30: later): the `against` pairs in extract data/interaction_links.json (top-off
+  heals / equalizing vs "dip below" effects) and other anti-synergies need a weighted minus in the Draft.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
 - [x] **Every codex tag from code** (user 2026-11-29): done and live 2026-11-29. Every effect's tags come from decoded code, every tooltip lead closed (extract docs/code_facets_plan.md status, findings docs/code_findings.md); held picks re-assigned on the new tags (47 of 49 Dudes moved; previous copy _scratch_hmd/held_picks.json).
 - [ ] Open gaps from the code-tag switch (user 2026-11-29: trinkets looked at during the audit; previously completed items revisited):

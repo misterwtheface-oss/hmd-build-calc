@@ -187,6 +187,8 @@ def main():
     TX = json.load(open(os.path.join(X, "data", "taxonomy.json"), encoding="utf-8"))["effects"]
     fn = lambda k: [TX[k]["function"], TX[k]["focus"]] if TX.get(k, {}).get("function") else None
     fs = lambda k: {"fs": TX[k]["sets"]} if len(TX.get(k, {}).get("sets") or []) > 1 else {}
+    # rc: reach of the main output (one / type / many, extract tools/taxonomy.py reach): the Draft's own value
+    rc = lambda k: {"rc": TX[k]["reach"]} if TX.get(k, {}).get("reach") else {}
 
     # in-game glossary popup (extract tools/glossary_map.py): gl = the ids the game's popup lists for this thing;
     # gloss = each term / stat / consumable: [name, segments, its own list]; a Dude type id = that Dude's ability
@@ -241,7 +243,7 @@ def main():
         a = r["art"]
         if not r["desc"]:
             warnings.append("relic %s has no description" % r["id"])
-        relics.append({"id": r["id"], "name": r["name"], "seg": r["segments"], "fx": fx(r), "fn": fn("relic:" + r["id"]), **fs("relic:" + r["id"]),
+        relics.append({"id": r["id"], "name": r["name"], "seg": r["segments"], "fx": fx(r), "fn": fn("relic:" + r["id"]), **fs("relic:" + r["id"]), **rc("relic:" + r["id"]),
                        "pool": r["pool"],
                        "fam": r["family"] or (GLOBAL if r["pool"] in ("universal", "promoter") else None), "dude": r["dude"],
                        **({"pr": rank[r["id"]]} if r["id"] in rank else {}), **gl(r),

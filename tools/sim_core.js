@@ -13,7 +13,7 @@ const ctx = { window: {}, console, localStorage: { getItem: (k) => store[k] ?? n
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(APP, "data.js"), "utf8"), ctx);
 const app = fs.readFileSync(path.join(APP, "app.js"), "utf8").replace('"use strict";', "");
-vm.runInContext(app + "\n;globalThis.__app = { H, WEIGHT, ROLE, roleNeed, overlap, itemOf, keyOf, PAIR, GATE, CH, unitOf, relicsOfDude, relicsOfFamilyPool, relicsOfSource, buildFams, DUDE };", ctx);
+vm.runInContext(app + "\n;globalThis.__app = { H, WEIGHT, ROLE, roleNeed, overlap, itemOf, keyOf, PAIR, GATE, CH, unitOf, relicsOfDude, relicsOfFamilyPool, relicsOfSource, buildFams, DUDE, OWN };", ctx);
 const A = ctx.__app;
 
 
@@ -68,6 +68,9 @@ function measure(build, shallow) {
       mass += w; chMass[l.ch] = (chMass[l.ch] || 0) + w;
       live.add(e); live.add(l.o);
     }
+  // a Dude-pool relic that upgrades its own Dude's ability is partnered with that Dude (user 2026-11-30: health
+  // measure only, the Draft's weighting does not use it)
+  for (const k of have) if (KIT[k] && have.has(KIT[k])) live.add(k);
   const relics = [...have].filter((k) => k.startsWith("relic:"));
   const top = Object.entries(chMass).sort((a, b) => b[1] - a[1]);
   // Act 1 team: the first ROLE.act1 Dude types drafted; roles = how many of the four it fills (a secondary = half)
@@ -78,5 +81,12 @@ function measure(build, shallow) {
     perPick: mass / build.length, top3: mass ? top.slice(0, 3).reduce((a, c) => a + c[1], 0) / mass : 0,
     dead: relics.length ? relics.filter((k) => !live.has(k)).length / relics.length : 0, topCh: top.slice(0, 3).map((c) => c[0]) };
 }
+// Dude-pool relics that upgrade their own Dude's ability (an Abilities output on that ability) -> "dude:<type>"
+const KIT = {};
+for (const r of A.H.relics) {
+  const ab = r.pool === "dude" && A.H.dudes.find((d) => d.t === r.dude)?.ab;
+  if (ab && (A.H.ix.fx["relic:" + r.id] || []).some((x) => x[0] === 0 && x[1] === "Abilities & Summons" &&
+      (x[3] === ab || String(x[4]).startsWith("ability:")))) KIT["relic:" + r.id] = "dude:" + r.dude;
+}
 const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-const core = module.exports = { A, FLIP: {}, DUDE_OFFERS, RELIC_OFFERS, dudes, pool, pick, simulate, measure, avg };
+const core = module.exports = { A, KIT, FLIP: {}, DUDE_OFFERS, RELIC_OFFERS, dudes, pool, pick, simulate, measure, avg };

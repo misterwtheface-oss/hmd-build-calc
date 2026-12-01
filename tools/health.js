@@ -6,7 +6,8 @@
       synergy in build, synergy per pick, top-3 channels' share, relics left with no partner in the build, Act 1 roles
     Data: relics / Dude abilities / trinkets / food with no link partner at all, trinkets and food on no Dude's top 4
       (held picks), interaction leaves with no producer, no consumer, or both sides but no link
-  A number outside its tolerance or any list change is flagged; the run then exits 1 until the change is accepted.
+  A number outside its tolerance or any list change is flagged (except a leaf list that only shrinks: auto-pass);
+  the run then exits 1 until the change is accepted.
   Usage: node tools/health.js                 check: writes tools/health_report.md, exit 1 on flags
          node tools/health.js --accept "why"  take this state as the baseline, add a row to tools/health_history.md
 */
@@ -16,6 +17,7 @@ const { A, simulate, measure, avg } = core;
 const H = A.H;
 const DIR = __dirname, BASE = path.join(DIR, "health_baseline.json"), HIST = path.join(DIR, "health_history.md");
 const RUNS = 200;
+const AUTO_PASS_SHRINK = new Set(["leavesNoConsumer", "leavesNoProducer", "leavesUnlinked"]);
 // tolerances: rel = share of the baseline value, pts = percentage points
 const TOL = { synergy: { rel: 0.03 }, perPick: { rel: 0.03 }, top3: { pts: 2 }, deadInBuild: { pts: 2 }, act1Cover: { pts: 3 },
   leadShare: { pts: 5 } };
@@ -51,7 +53,7 @@ function dataMetrics() {
     }
   const leaf = (k) => k.split(" > ")[2];
   return {
-    relicsNoPartner: noPartner(H.relics.map((r) => "relic:" + r.id)),
+    relicsNoPartner: noPartner(H.relics.map((r) => "relic:" + r.id).filter((k) => !core.KIT[k])),   // kit: own Dude
     dudesNoPartner: noPartner(H.dudes.filter((d) => d.name && !d.sum).map((d) => "dude:" + d.t)),
     trinketsNoPartner: noPartner(H.trinkets.map((t) => "trinket:" + t.id)),
     foodNoPartner: noPartner(H.food.map((f) => "food:" + f.id)),
@@ -92,7 +94,8 @@ function compare(cur, base) {
     const added = v.filter((x) => !was.has(x)), gone = [...was].filter((x) => !now.has(x));
     rows.push(`| ${LABEL[k]} | ${base ? was.size : "-"} | ${now.size} | ${base && (added.length || gone.length) ? "**changed**" : ""} |`);
     if (base && (added.length || gone.length)) {
-      flags.push(`${LABEL[k]}: ${was.size} -> ${now.size}`);
+      // fewer solitary leaves (only removals) is an improvement: auto-pass, still listed (user 2026-11-30)
+      if (!(AUTO_PASS_SHRINK.has(k) && !added.length)) flags.push(`${LABEL[k]}: ${was.size} -> ${now.size}`);
       lists.push(`- ${LABEL[k]}: ` + [added.length ? "new: " + added.join(", ") : "", gone.length ? "no longer: " + gone.join(", ") : ""].filter(Boolean).join("; "));
     }
   }

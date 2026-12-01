@@ -534,6 +534,20 @@ const roleNeed = (types, full = 1) => ROLE.roles.reduce((a, r) => a + (full - Ma
   const er = DUDE[t]?.er || [];
   return s + (er[0] === r ? 1 : er[1] === r ? 0.5 : 0);
 }, 0))) / full, 0);
+// Own value (user 2026-11-30: an effect with no partner still has value; every relic carries it, synergy on top): w x
+// reach (how many its main output lands on, from code: one Dude / enemy, his Dude type, the team / every enemy) x each
+// Function set's share x (1 + need x how much of that role the drafted team still lacks: a primary covers it, a
+// secondary half). Target state: decoded sizes in place of reach (Progress.md)
+const OWN = { w: 0, need: 1, reach: { one: 1, type: 1.5, many: 2 } };   // w 0: parked (user 2026-11-30, reach options open)
+function ownValue(x, types) {
+  if (!OWN.w || x.t || !x.fn || !x.rc) return 0;
+  const lack = (f) => Math.max(0, 1 - types.reduce((s, t) => {
+    const er = DUDE[t]?.er || [];
+    return s + (er[0] === f ? 1 : er[1] === f ? 0.5 : 0);
+  }, 0));
+  const sets = x.fs || [[x.fn[0], x.fn[1], 1]];
+  return OWN.w * (OWN.reach[x.rc] || 1) * sets.reduce((a, [f, , w]) => a + w * (1 + OWN.need * lack(f)), 0);
+}
 function roleFill(x, types) {
   if (!x.t || !x.er || types.includes(x.t) || types.length >= ROLE.act1) return 0;
   const after = [...types, x.t];
@@ -709,12 +723,13 @@ function overlap(x, build, sec) {
   }
   // rounded to the shown precision, so offers showing the same score tie (float sums differ by order)
   out.role = Math.round(roleFill(x, types) * 10) / 10;
-  const total = out.secs.reduce((a, sec) => a + sec.score, 0) + out.dilute + out.role + 3 * out.fam.reduce((s, f) => s + f[1], 0) + 3 * out.links.length;
+  out.ownv = Math.round(ownValue(x, types) * 10) / 10;
+  const total = out.secs.reduce((a, sec) => a + sec.score, 0) + out.dilute + out.role + out.ownv + 3 * out.fam.reduce((s, f) => s + f[1], 0) + 3 * out.links.length;
   out.score = Math.round(total * 10) / 10;
   // shown apart: what each Family the offer brings in adds (its relics), and the offer's own fit (the rest);
   // the recommendation still ranks by the combined score
   out.newFams = out.secs.filter((sec) => sec.head).map((sec) => ({ f: sec.head, score: Math.round(sec.score * 10) / 10, rows: sec.rows }));
-  out.own = Math.round((total - out.dilute - out.role - out.newFams.reduce((a, n) => a + n.score, 0)) * 10) / 10;
+  out.own = Math.round((total - out.dilute - out.role - out.ownv - out.newFams.reduce((a, n) => a + n.score, 0)) * 10) / 10;
   return out;
 }
 
@@ -801,7 +816,8 @@ function slotHtml(i, best, maxes) {
       ${o.newFams.map((n) => `<div class="ovl nfam"><button class="chiplink" data-open="family:${n.f.id}">${famIcon(n.f.id)}${esc(n.f.name)}</button>${bar(n.score, maxes.fam)}<b>${num1(n.score)}</b></div>${holderRows(n.rows)}`).join("")}
       ${o.dilute ? `<div class="ovl nfam"><span>Pool dilution</span><span></span><b>${num1(o.dilute)}</b></div>` : ""}
       ${o.role ? `<div class="ovl nfam"><span>Fills ${esc(x.er.filter(Boolean).join(" / "))}</span><span></span><b>${num1(o.role)}</b></div>` : ""}
-      ${o.newFams.length || o.dilute || o.role ? `<div class="ovl total"><span>Total</span>${bar(o.score, maxes.total)}<b>${num1(o.score)}</b></div>` : ""}` : ""}
+      ${o.ownv ? `<div class="ovl nfam"><span>Own value</span><span></span><b>${num1(o.ownv)}</b></div>` : ""}
+      ${o.newFams.length || o.dilute || o.role || o.ownv ? `<div class="ovl total"><span>Total</span>${bar(o.score, maxes.total)}<b>${num1(o.score)}</b></div>` : ""}` : ""}
     ${giveOrTake(i, x, o)}</div>`;
 }
 
