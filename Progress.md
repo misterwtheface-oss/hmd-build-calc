@@ -111,6 +111,11 @@
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
+- [ ] **Next session: decode the missing sides** (user 2026-12-01): 332 interaction rows have no side, so 64 of 120
+  leaf pages show a "Not decoded" group under Self / Team. 217 are in Abilities & Summons (party = the ability, e.g.
+  "ability:Toxin"), the rest party host (a trinket's holder), target or unresolved. Decode each side from code in the
+  extract (tools/interactions.py / tools/taxonomy.py side()), no guessed mapping; then rebuild + health. Also open: a
+  Self / Team marker on produce chips (the old Gain / Grant split), offered to the user, not yet decided.
 - [ ] **Links follow-ups** (2026-11-30 (5)): Healing-led builds rose 32% -> 40% with the relic moves (unverified
   cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user): next Bear
   Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
