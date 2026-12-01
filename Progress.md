@@ -66,6 +66,12 @@
   Defense · Mitigation (damage storing, hand atom) / Healing · Heal, Nebulizer Offense · Single. Health: kit relics
   count as partnered with their Dude (measure only); shrinking leaf lists auto-pass. Own value (Function x role need x
   reach) built in the Draft and parked at w 0. Accepted: synergy in build 73.6, Healing leads 40%.
+- 2026-11-30 (6): Whose damage a hook reads (user: Mummy linked to Cutlass / Doubles Alley / Overgrip, buffs only
+  their own Dude gets). A damage / damage-taken read with no decoded owner counted as "any Dude", so every other
+  Dude's self-buff fed it. It now takes the owner from its hook's name (extract tools/atoms.py, code_tags hook_parts:
+  on_deal_damage = his own, _<type> = his type, on_dude_ = any Dude): 17 reads (Mummy, Cave, Medic, Overgrip, Fence,
+  Lunch Pail, Target Painter, Street Ball, Medical License, Overcharged Battery ...), 1,065 links cut, 12 added
+  (Taunt / Intercept into Chestplate, Bloody Grin, Lint Roller). Health within tolerance (synergy in build 73.2).
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
@@ -75,6 +81,10 @@
   Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
   tools/relic_blocks.py misses value x relic_owned() and setup flags / buff slots (gap logged); held picks not yet
   re-run on the v5 links.
+- [ ] **Stat reads with no decoded owner** (2026-11-30 (6)): ~750 links still feed another Dude's self-buff into a
+  stat read whose owner is not decoded (counted as any Dude): Ritual Dagger, Echo / Quantum / Wave Function, Explorer,
+  Frankendude, Cool Shades (DPS); Chef / Milkshake, Mutant (Attack Power); Cave / Cairn Bunga (Crit); Wind Totem;
+  Bat Wings, Explosive Innards (Max HP). Each needs its read decoded (self / target / other), one at a time.
 - [ ] **Own value** (user 2026-11-30, parked at OWN.w 0 in app.js): pick a reach option (keep 1 / 1.5 / 2; narrower
   gap; reach per role), then w; decoded sizes are the target state; trinkets / food carry no Function in the site data.
 - [ ] **Draft malus** (user 2026-11-30: later): the `against` pairs in extract data/interaction_links.json (top-off

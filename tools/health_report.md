@@ -4,8 +4,8 @@ Measured 2026-12-01; baseline 2026-12-01 (User 2026-11-30: one link per producer
 
 | Control | Baseline | Now | |
 |---|---|---|---|
-| Synergy in build | 73.6 | 73.6 |  |
-| Synergy per pick | 2.94 | 2.94 |  |
+| Synergy in build | 73.6 | 73.2 |  |
+| Synergy per pick | 2.94 | 2.93 |  |
 | Top 3 channels' share (%) | 67 | 67 |  |
 | Relics with no partner in the build (%) | 14 | 14 |  |
 | Act 1 all 4 roles covered (%) | 81 | 81 |  |
@@ -19,7 +19,7 @@ Measured 2026-12-01; baseline 2026-12-01 (User 2026-11-30: one link per producer
 | Leaves with no producer | 14 | 14 |  |
 | Leaves with both sides but no link | 37 | 37 |  |
 
-Lead channel of a finished build: now Healing 40%, Attack Power 18%, DPS 14%, Dash 14%, Damage 7%; baseline Healing 40%, Attack Power 18%, DPS 14%, Dash 14%, Damage 7%
+Lead channel of a finished build: now Healing 39%, Attack Power 20%, DPS 18%, Dash 14%, Taunt 3%; baseline Healing 40%, Attack Power 18%, DPS 14%, Dash 14%, Damage 7%
 
 No flags: within tolerance of the baseline.
 
