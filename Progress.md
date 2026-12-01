@@ -115,11 +115,16 @@
   (`skill_vault/synergy-graph/references/prior-art.md` § Migrating). When next touching the linker.
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
-- [ ] **Next session: decode the missing sides** (user 2026-12-01): 332 interaction rows have no side, so 64 of 120
-  leaf pages show a "Not decoded" group under Self / Team. 217 are in Abilities & Summons (party = the ability, e.g.
-  "ability:Toxin"), the rest party host (a trinket's holder), target or unresolved. Decode each side from code in the
-  extract (tools/interactions.py / tools/taxonomy.py side()), no guessed mapping; then rebuild + health. Also open: a
-  Self / Team marker on produce chips (the old Gain / Grant split), offered to the user, not yet decided.
+- [ ] **Decode the missing sides** (user 2026-12-01): 331 of 336 decoded 2026-12-01, "Not decoded" now on 4 of 120
+  leaf pages (was 64); health within tolerance. Extract tools/interactions.py atom_sides(): by rule (relic touching
+  its own Dude's ability -> self, a summon -> ally, a receiver Max HP read -> the side of the heal it sizes) and by
+  hand from the decomp, each atom citing its lines (extract data/side_decode_manual.json). A roster-wide pick or read
+  that does not leave out the effect's own Dude = ally ("team, self included", like party "team"). A two-sided HP
+  transfer takes the side of whom it benefits (user 2026-12-01: moving HP from an ally to save yourself is self):
+  Blood Siphon, Friendship Bracelet, Jaw Implant self, Organ Donor List ally. Left: 5 atoms with no receiver in code
+  (manual file `held`, findings in extract docs/code_findings.md; Gravestone / Bag of Nuts Damage atoms look
+  spurious, gap logged). Also open:
+  a Self / Team marker on produce chips (the old Gain / Grant split), offered to the user, not yet decided.
 - [ ] **Links follow-ups** (2026-11-30 (5)): Healing-led builds rose 32% -> 40% with the relic moves (unverified
   cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user): next Bear
   Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
