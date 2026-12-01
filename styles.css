@@ -255,6 +255,12 @@ html.kb .adder .search { padding: 6px 10px; }
 .btile { position: relative; min-width: 0; }
 .btile .mini { padding-right: 40px; }
 .btile .x { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 28px; height: 28px; }
+/* roster seat: move a Dude up / down the roster (left of the remove button) */
+.btile.seated .mini { padding-right: 100px; }
+.btile .seat { position: absolute; top: 50%; right: 38px; transform: translateY(-50%); display: flex; gap: 2px; }
+.btile .seat button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2);
+  color: var(--cream); cursor: pointer; font-size: 11px; line-height: 1; padding: 0; }
+.btile .seat button:disabled { opacity: 0.3; }
 .chipline { display: flex; flex-wrap: wrap; gap: 6px; }
 .chiplink {
   display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; max-width: 100%;

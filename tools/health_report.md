@@ -1,12 +1,12 @@
 # Taxonomy / link health (tools/health.js)
 
-Measured 2026-12-01; baseline 2026-12-01 (User 2026-11-30: one link per producer output (reacts+scales), own-kit heal reads, Healing Received reads heals, HP Level groups (topped off / dip below) with against pairs recorded, 9 relic blocks moved off Dudes (Cutlass, Backboard, Nebulizer, Doubles Alley, Bass Drum, Special Sauce, Hammer Belt, Marrow Leech, Morphine), rulings Construction / Lich / Nebulizer; own value parked (w 0); HP Level leaf is fed by heal / equalize leaves). Draft: 200 simulated drafts, live weights.
+Measured 2026-12-01; baseline 2026-12-01 (User 2026-11-30: stat / damage reads take their owner (hook suffix + hand reads); 1,850 wrong self-buff links cut, 37 Taunt / Intercept links added; Organ Donor List's duplicate HP % output dropped (HP Percentage leaf loses its only producer)). Draft: 200 simulated drafts, live weights.
 
 | Control | Baseline | Now | |
 |---|---|---|---|
-| Synergy in build | 73.6 | 70.3 | **moved** |
-| Synergy per pick | 2.94 | 2.81 | **moved** |
-| Top 3 channels' share (%) | 67 | 68 |  |
+| Synergy in build | 70.3 | 67.3 | **moved** |
+| Synergy per pick | 2.81 | 2.69 | **moved** |
+| Top 3 channels' share (%) | 68 | 68 |  |
 | Relics with no partner in the build (%) | 14 | 14 |  |
 | Act 1 all 4 roles covered (%) | 81 | 81 |  |
 | Relics with no link partner | 23 | 23 |  |
@@ -16,20 +16,15 @@ Measured 2026-12-01; baseline 2026-12-01 (User 2026-11-30: one link per producer
 | Trinkets on no Dude's top 4 | 5 | 5 |  |
 | Food on no Dude's top 4 | 0 | 0 |  |
 | Leaves with no consumer | 46 | 46 |  |
-| Leaves with no producer | 14 | 15 | **changed** |
+| Leaves with no producer | 15 | 15 |  |
 | Leaves with both sides but no link | 37 | 37 |  |
 
-Lead channel of a finished build: now Healing 39%, DPS 19%, Attack Power 16%, Dash 14%, Taunt 4%; baseline Healing 40%, Attack Power 18%, DPS 14%, Dash 14%, Damage 7%
-
-## List changes
-
-- Leaves with no producer: new: Healing > HP Level > HP Percentage
+Lead channel of a finished build: now Healing 38%, DPS 18%, Attack Power 16%, Dash 13%, Taunt 5%; baseline Healing 39%, DPS 19%, Attack Power 16%, Dash 14%, Taunt 4%
 
 ## Flags (accept with a reason once reviewed)
 
-- Synergy in build: 73.6 -> 70.3
-- Synergy per pick: 2.94 -> 2.81
-- Leaves with no producer: 14 -> 15
+- Synergy in build: 70.3 -> 67.3
+- Synergy per pick: 2.81 -> 2.69
 
 ## Current lists
 

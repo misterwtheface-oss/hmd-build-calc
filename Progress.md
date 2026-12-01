@@ -80,6 +80,16 @@
   Dagger = the Dude who Regenerated. Organ Donor List's "gives HP %" (a v4 duplicate of its save) dropped
   (atoms.py), its HP check = the Frankendude's. Total this session: 1,850 links cut, 37 added. Remaining any-Dude
   readers checked against their text (Blood Bag, Bandoleer, Probe, Venom Gland, Manager ...): correct as is.
+- 2026-11-30 (8): Roster order in the Draft (user: Lich's Revenant buffs matched every Dude offer though Trooper
+  already held the Thrall seat). 22 effects whose code calls a roster seat helper (next / prior / adjacent / first /
+  last / nth) are ruled in extract data/roster_positions.json (a new helper caller fails the build): Lich, Spirit
+  Bomb, Soul Chain, Scythe, Bag of Bones (Thrall = below), Unholy Grail, Alien, Brain Implant, Lucky Puck (above),
+  Dissection Kit, General, Assistant Coach and Employee Award (below; were read as adjacent), Life Insurance, Laser
+  Pointer, Time, Warm Bench, Rizz, Captain's Hat, Caboose, Black Sheep, Lieutenant Sigil; Stopwatch and Team Jersey
+  excluded with reasons. 860 links carry a seat; they hold only for the Dude in it and are not chained. The build
+  pane lists Dudes in roster order with up / down arrows; a new Dude offer is scored at its best seat (bottom on a
+  tie), minus the build's seat links it breaks ("Roster: below X" line), and Take puts him there. Lich > Trooper:
+  Tennis 11.8 -> 7.3. Health: synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69.
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.

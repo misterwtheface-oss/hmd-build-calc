@@ -13,7 +13,7 @@ const ctx = { window: {}, console, localStorage: { getItem: (k) => store[k] ?? n
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(APP, "data.js"), "utf8"), ctx);
 const app = fs.readFileSync(path.join(APP, "app.js"), "utf8").replace('"use strict";', "");
-vm.runInContext(app + "\n;globalThis.__app = { H, WEIGHT, ROLE, roleNeed, overlap, itemOf, keyOf, PAIR, GATE, CH, unitOf, relicsOfDude, relicsOfFamilyPool, relicsOfSource, buildFams, DUDE, OWN };", ctx);
+vm.runInContext(app + "\n;globalThis.__app = { H, WEIGHT, ROLE, roleNeed, overlap, itemOf, keyOf, PAIR, GATE, CH, unitOf, relicsOfDude, relicsOfFamilyPool, relicsOfSource, buildFams, DUDE, OWN, draft, SEAT, seatOk, rosterOrder, overlapAt };", ctx);
 const A = ctx.__app;
 
 
@@ -29,8 +29,9 @@ function pool(build) {
 // FLIP[n]: Dude picks where role fill changed the choice (vs synergy alone), by Dude number n (2nd .. 5th);
 // a caller resets it with core.FLIP = {}
 const choose = (build, opts) => {
-  const sc = opts.map((k) => { const o = A.overlap(A.itemOf(k), build); return [k, o.score, o.score - o.role]; });
-  const top = sc.slice().sort((a, b) => b[1] - a[1])[0][0];
+  const sc = opts.map((k) => { const o = A.overlap(A.itemOf(k), build); return [k, o.score, o.score - o.role, o.order]; });
+  const best = sc.slice().sort((a, b) => b[1] - a[1])[0], top = best[0];
+  if (top.startsWith("dude:")) A.draft.order = best[3];   // a new Dude Type sits where he scored (roster order)
   if (opts[0].startsWith("dude:")) {
     const n = new Set(build.filter((k) => k.startsWith("dude:"))).size + 1, f = (core.FLIP[n] ||= [0, 0]);
     f[1]++; if (top !== sc.slice().sort((a, b) => b[2] - a[2])[0][0]) f[0]++;
@@ -42,6 +43,7 @@ const choose = (build, opts) => {
 function simulate(seed, stopAt) {
   const r = rng(seed);
   const build = [pick(r, dudes, 1)[0]];
+  A.draft.order = [];
   for (let i = 0; i < DUDE_OFFERS + RELIC_OFFERS; i++) {
     if (stopAt !== undefined && i === stopAt) return build;
     const opts = i % 2 === 0 && i / 2 < DUDE_OFFERS ? pick(r, dudes, 3) : pick(r, pool(build), 3);
@@ -59,9 +61,10 @@ function measure(build, shallow) {
   const chMass = {};
   let mass = 0;
   const live = new Set();
+  A.SEAT.order = A.rosterOrder(build);   // seat-bound pairs hold on the roster the draft built (A.draft.order)
   for (const e of have)
     for (const l of A.PAIR[e] || []) {
-      if (l.give || !have.has(l.o) || A.unitOf(A.itemOf(e)) === A.unitOf(A.itemOf(l.o))) continue;
+      if (l.give || !have.has(l.o) || A.unitOf(A.itemOf(e)) === A.unitOf(A.itemOf(l.o)) || !A.seatOk(l, e, l.o)) continue;
       // a gated facet counts only if the build holds something that opens each of its gates
       if (![[e, l.g], [l.o, l.og]].every(([x, gs]) => (gs || []).every((g) => (A.GATE[x]?.[g] || []).some((s) => s !== x && have.has(s))))) continue;
       const w = (A.CH[l.ch]?.r || 0) * n[e] * n[l.o];

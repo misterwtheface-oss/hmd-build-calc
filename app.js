@@ -74,11 +74,13 @@ const fxShown = (x) => x.fx.filter(fxLive);
 const PAIR = {}, GATE = {};
 {
   const { keys, names, fac, p, gsrc = [] } = H.pairs;
-  for (const [a, b, c, v, pf, cf, w, pg = [], cg = [], pick = 0] of p) {
+  for (const [a, b, c, v, pf, cf, w, pg = [], cg = [], pick = 0, pos = -1] of p) {
     const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}`, use = `${FACET[fac[cf]]} ${names[c]}`, wield = !!w;
     const g1 = pg.map((i) => names[i]), g2 = cg.map((i) => names[i]);
-    (PAIR[keys[a]] = PAIR[keys[a]] || []).push({ o: keys[b], ch: names[c], label: give, olabel: use, give: true, wield, g: g1, og: g2, pick });
-    (PAIR[keys[b]] = PAIR[keys[b]] || []).push({ o: keys[a], ch: names[c], label: use, olabel: give, give: false, wield, g: g2, og: g1, pick });
+    // roster seat ("from:next": the consumer's Dude must sit directly below the provider's anchor): rel + pa, the anchor
+    const [at, rel] = pos < 0 ? [] : names[pos].split(/:(.+)/), seat = rel ? { rel, pa: at === "from" ? keys[a] : keys[b] } : {};
+    (PAIR[keys[a]] = PAIR[keys[a]] || []).push({ o: keys[b], ch: names[c], label: give, olabel: use, give: true, wield, g: g1, og: g2, pick, ...seat });
+    (PAIR[keys[b]] = PAIR[keys[b]] || []).push({ o: keys[a], ch: names[c], label: use, olabel: give, give: false, wield, g: g2, og: g1, pick, ...seat });
   }
   for (const [e, g, xs] of gsrc) (GATE[keys[e]] = GATE[keys[e]] || {})[names[g]] = xs.map((i) => keys[i]);
 }
@@ -461,6 +463,7 @@ const draft = (() => {
       .map(([t, v]) => [t, { id: v.id, sec: FOODSTAT[v.sec] ? v.sec : null }])),
     slotSec: Array.from({ length: SLOTS }, (_, i) => (FOODSTAT[d?.slotSec?.[i]] ? d.slotSec[i] : null)),
     dice: Number.isInteger(d?.dice) && d.dice > 0 ? d.dice : 0,   // Pocket Dice the player holds
+    order: Array.isArray(d?.order) ? d.order.filter((t) => DUDE[t]) : [],   // Roster order, top first (Dude Types)
   };
 })();
 const saveDraft = () => {
@@ -479,11 +482,47 @@ const heldKeys = (d) => [...(draft.wield[d.t] ? ["trinket:" + draft.wield[d.t]] 
   ...(draft.food[d.t] ? ["food:" + draft.food[d.t].id, ...(draft.food[d.t].sec ? ["foodstat:" + draft.food[d.t].sec] : [])] : [])];
 // a pair joining a held effect with a Dude's own effect (wield) holds only when that Dude holds it
 function pairOk(l, a, b) {
+  if (!seatOk(l, a, b)) return false;
   if (!l.wield) return true;
   const hk = isHeld(a) ? a : b;
   const u = unitOf(itemOf(hk === a ? b : a));
   return u.startsWith("dude:") && heldKeys(DUDE[u.slice(5)]).includes(hk);
 }
+// Roster order (user 2026-11-30: Lich's Revenant buffs go to one Thrall, the Dude Type directly below him; once that
+// seat is taken, other Dudes no longer match them). The build's Dude Types top first: the saved order, then any Dude
+// Type not in it yet, in pick order. A seat-bound pair (l.rel, extract data/roster_positions.json) holds only while
+// the other side's Dude sits in that seat: next = directly below the anchor's Dude (l.pa: his ability or relic, a
+// trinket's Wielder), prior = directly above, adjacent = either, first / last / nth:n = that seat on the roster.
+// SEAT.order: the order being scored (an offered Dude tried in each seat); SEAT.give: an offered trinket's Wielder
+const rosterOrder = (build) => {
+  const types = [...new Set(build.filter((k) => k.startsWith("dude:")).map((k) => k.slice(5)))];
+  return [...draft.order.filter((t) => types.includes(t)), ...types.filter((t) => !draft.order.includes(t))];
+};
+const SEAT = { order: [], give: null };
+function seatType(k) {
+  const u = unitOf(itemOf(k));
+  if (u.startsWith("dude:")) return u.slice(5);
+  const [kind, id] = k.split(":");
+  return kind === "trinket" ? (SEAT.give?.id === id ? SEAT.give.t : boundTo("trinket", id) || null) : null;
+}
+function seatOk(l, a, b) {
+  if (!l.rel) return true;
+  const o = seatType(a === l.pa ? b : a);
+  if (!o) return true;   // a Family / Global relic or an unheld item: no seat to check
+  const ord = SEAT.order, io = ord.indexOf(o);
+  if (io < 0) return false;
+  if (l.rel === "first") return io === 0;
+  if (l.rel === "last") return io === ord.length - 1;
+  if (l.rel.startsWith("nth:")) return io === +l.rel.slice(4) - 1;
+  const at = seatType(l.pa);
+  if (!at) return true;
+  const ia = ord.indexOf(at);
+  return ia >= 0 && (l.rel === "next" ? io === ia + 1 : l.rel === "prior" ? io === ia - 1 : Math.abs(io - ia) === 1);
+}
+// effects with a seat-bound pair: an offer whose unit and build hold none skips the seat search
+const SEATED = new Set(Object.entries(PAIR).filter(([, ls]) => ls.some((l) => l.rel)).map(([k]) => k));
+const seatedIn = (build) => build.some((k) => (k.startsWith("dude:") ? effectsOfUnit(k) : [k]).some((e) => SEATED.has(e)))
+  || Object.values(draft.wield).some((id) => SEATED.has("trinket:" + id));
 function bind(kind, t, id, sec) {
   if (kind === "trinket") {
     for (const k of Object.keys(draft.wield)) if (draft.wield[k] === id) delete draft.wield[k];
@@ -603,11 +642,27 @@ function rerollCalc() {
   const keep = draft.dice <= later.length ? later[draft.dice - 1] || 0 : 0;
   return { med, cur, better: distAbove(here, cur), gain: med - cur, keep, go: draft.dice > 0 && med - cur > keep };
 }
-// what an offer shares with the build:game Family, its relic pool, names / owned relics, synergy edges
+// what an offer shares with the build, scored on the roster order. A new Dude Type joins at the seat that scores best
+// (the bottom on a tie, where the game puts him): his seat-bound pairs hold there, and the build's own seat-bound
+// pairs his seat breaks (sitting between Lich and his Thrall) count as a minus (out.seatLoss); out.order = that order
 function overlap(x, build, sec) {
+  const order = rosterOrder(build), keep = SEAT.order;
+  let best = null;
+  if (x.t && !order.includes(x.t) && (effectsOfUnit("dude:" + x.t).some((e) => SEATED.has(e)) || seatedIn(build)))
+    for (let i = order.length; i >= 0; i--) {
+      const o = overlapAt(x, build, sec, [...order.slice(0, i), x.t, ...order.slice(i)], order);
+      if (!best || o.score > best.score) best = o;
+    }
+  else best = overlapAt(x, build, sec, x.t && !order.includes(x.t) ? [...order, x.t] : order);
+  SEAT.order = keep;
+  return best;
+}
+// what an offer shares with the build: game Family, its relic pool, names / owned relics, synergy edges
+function overlapAt(x, build, sec, order, before) {
+  SEAT.order = order;
   const items = build.map(itemOf);
   const dudes = items.filter((b) => b.t);
-  const out = { fam: [], links: [], secs: [], score: 0 };
+  const out = { fam: [], links: [], secs: [], score: 0, order, seatLoss: 0 };
   const famCount = (f) => dudes.filter((b) => b.fam.includes(f)).length;
   if (x.t) {
     for (const f of x.fam) if (f !== "global" && famCount(f)) out.fam.push([f, famCount(f)]);
@@ -664,20 +719,30 @@ function overlap(x, build, sec) {
   const reach = (l) => (l.pick ? Math.min(1, l.pick / Math.max(1, nTypes)) : 1);
   const lw = (l, a, n = n1, has = withOffer) => pw(a, l.o, n) * (l.two ? av(l.mid, n) : 1) * gate(a, l.g, n, has) * gate(l.o, l.og, n, has) * reach(l);
   // the pool value of a set of effects (effect -> its row's owner) at pool size n: each pair once, under its receiver
-  const poolValue = (own, n) => {
+  const poolValue = (own, n, only = () => true) => {
     const rows = new Map(), has = (m) => own.has(m);
     for (const [e, h] of own)
       for (const l of pairsOf(e, has)) {
         const o = own.get(l.o);
-        if (!l.give && o && o !== h && pairOk(l, e, l.o)) putPair(rows, h, chKey(l), e, l.label, l.o, l.olabel, lw(l, e, n, has), av(l.o, n), l.o);
+        if (!l.give && o && o !== h && only(l) && pairOk(l, e, l.o)) putPair(rows, h, chKey(l), e, l.label, l.o, l.olabel, lw(l, e, n, has), av(l.o, n), l.o);
       }
     return scoreRows(rows, mag, WEIGHT.rare).reduce((a, r) => a + r.score, 0);
   };
   for (const s of newFx)
     for (const l of pairsOf(s, hasMid)) {
       const h = owner.get(l.o);
-      if (!h || (!offered && !pairOk(l, s, l.o)) || (h.t && taken(h.t))) continue;
+      if (!h || (!offered && !pairOk(l, s, l.o)) || (h.t && taken(h.t) && !(offered && l.rel))) continue;
       const w = lw(l, s, nO), c = chKey(l), bw = av(l.o, nO);
+      // an offered trinket with a seat-bound pair (Rizz, Laser Pointer) scores for each free Dude it could go to
+      // whose seat puts the other side in reach
+      if (offered && l.rel) {
+        for (const d of team.filter((d) => !taken(d.t) && d !== h)) {
+          SEAT.give = { id: x.id, t: d.t };
+          if (seatOk(l, s, l.o)) putPair(dudeRows, d, c, l.o, l.olabel, s, l.label, w, bw, l.o);
+        }
+        SEAT.give = null;
+        continue;
+      }
       if (receives && !l.give) putPair(self, x, c, s, l.label, l.o, l.olabel, w, bw, l.o);
       // a trinket offer only meets drafted Dudes: a Family / Global relic reaches every Dude ("All Dudes gain",
       // "When a Dude ..."; its Family only decides who can be offered it), so it counts in each free Dude's row
@@ -721,15 +786,23 @@ function overlap(x, build, sec) {
   if (n1 > n0 && WEIGHT.mode !== "flat" && !WEIGHT.famNet) {
     out.dilute = Math.round((poolValue(owner, n1) - poolValue(owner, n0)) * 10) / 10;
   }
+  // the build's own seat-bound pairs this seat breaks (or gains: the Dude it pushes off the top or bottom seat)
+  if (before && WEIGHT.mode !== "flat") {
+    const seated = (l) => !!l.rel;
+    SEAT.order = before;
+    const v0 = poolValue(owner, n0, seated);
+    SEAT.order = order;
+    out.seatLoss = Math.round((poolValue(owner, n0, seated) - v0) * 10) / 10;
+  }
   // rounded to the shown precision, so offers showing the same score tie (float sums differ by order)
   out.role = Math.round(roleFill(x, types) * 10) / 10;
   out.ownv = Math.round(ownValue(x, types) * 10) / 10;
-  const total = out.secs.reduce((a, sec) => a + sec.score, 0) + out.dilute + out.role + out.ownv + 3 * out.fam.reduce((s, f) => s + f[1], 0) + 3 * out.links.length;
+  const total = out.secs.reduce((a, sec) => a + sec.score, 0) + out.dilute + out.seatLoss + out.role + out.ownv + 3 * out.fam.reduce((s, f) => s + f[1], 0) + 3 * out.links.length;
   out.score = Math.round(total * 10) / 10;
   // shown apart: what each Family the offer brings in adds (its relics), and the offer's own fit (the rest);
   // the recommendation still ranks by the combined score
   out.newFams = out.secs.filter((sec) => sec.head).map((sec) => ({ f: sec.head, score: Math.round(sec.score * 10) / 10, rows: sec.rows }));
-  out.own = Math.round((total - out.dilute - out.role - out.ownv - out.newFams.reduce((a, n) => a + n.score, 0)) * 10) / 10;
+  out.own = Math.round((total - out.dilute - out.seatLoss - out.role - out.ownv - out.newFams.reduce((a, n) => a + n.score, 0)) * 10) / 10;
   return out;
 }
 
@@ -797,6 +870,13 @@ function giveOrTake(i, x, o) {
     data-give="${i}|${d.t}">${img(d.icon, d.name)}<span>${esc(d.name)}</span></button>`).join("")}</div>` : "";
 }
 
+// a new Dude's roster seat, when it isn't the bottom or costs the build a seat-bound pair
+function seatLine(x, o) {
+  const i = o.order.indexOf(x.t), ord = rosterOrder(draft.build);
+  if (!x.t || ord.includes(x.t) || (i === o.order.length - 1 && !o.seatLoss)) return "";
+  const where = i === 0 ? "Roster: top" : `Roster: below ${DUDE[o.order[i - 1]].name}`;
+  return `<div class="ovl nfam"><span>${esc(where)}</span><span></span><b>${o.seatLoss ? num1(o.seatLoss) : ""}</b></div>`;
+}
 function slotHtml(i, best, maxes) {
   const key = draft.slots[i];
   if (!key) return "";
@@ -815,9 +895,10 @@ function slotHtml(i, best, maxes) {
     ${draft.build.length ? `<div class="ovl"><span>Overlap</span>${bar(o.own, maxes.own)}<b>${num1(o.own)}</b></div>${ov.length ? `<div class="chipline">${ov.join("")}</div>` : ""}${o.secs.filter((sec) => !sec.head).map(secHtml).join("")}
       ${o.newFams.map((n) => `<div class="ovl nfam"><button class="chiplink" data-open="family:${n.f.id}">${famIcon(n.f.id)}${esc(n.f.name)}</button>${bar(n.score, maxes.fam)}<b>${num1(n.score)}</b></div>${holderRows(n.rows)}`).join("")}
       ${o.dilute ? `<div class="ovl nfam"><span>Pool dilution</span><span></span><b>${num1(o.dilute)}</b></div>` : ""}
+      ${seatLine(x, o)}
       ${o.role ? `<div class="ovl nfam"><span>Fills ${esc(x.er.filter(Boolean).join(" / "))}</span><span></span><b>${num1(o.role)}</b></div>` : ""}
       ${o.ownv ? `<div class="ovl nfam"><span>Own value</span><span></span><b>${num1(o.ownv)}</b></div>` : ""}
-      ${o.newFams.length || o.dilute || o.role || o.ownv ? `<div class="ovl total"><span>Total</span>${bar(o.score, maxes.total)}<b>${num1(o.score)}</b></div>` : ""}` : ""}
+      ${o.newFams.length || o.dilute || o.seatLoss || o.role || o.ownv ? `<div class="ovl total"><span>Total</span>${bar(o.score, maxes.total)}<b>${num1(o.score)}</b></div>` : ""}` : ""}
     ${giveOrTake(i, x, o)}</div>`;
 }
 
@@ -843,11 +924,14 @@ function teamHtml(id, mine, team, counts, stats = []) {
   return html ? `<div class="tview">${html}</div>` : "";
 }
 
+// move a Dude one seat up / down the roster (the build pane lists Dudes in roster order)
+const seatBtns = (t, i, n) => `<span class="seat"><button data-seat="${t}|-1" aria-label="Up"${i ? "" : " disabled"}>▲</button><button data-seat="${t}|1" aria-label="Down"${i < n - 1 ? "" : " disabled"}>▼</button></span>`;
 function renderDraft() {
   // Offers / Team: a full-width bar over both panes, stuck under the page header
   const view = `<div class="dview">${[["offers", "Offers"], ["team", "Team"]]
     .map(([v, n]) => `<button data-dview="${v}" aria-pressed="${draft.view === v}">${n}</button>`).join("")}</div>`;
   const team = draft.view === "team";
+  SEAT.order = rosterOrder(draft.build);   // the Team view's seat-bound pairs hold on the current roster
   const ovs = team ? [] : draft.slots.map((k, i) => (k ? overlap(itemOf(k), draft.build, draft.slotSec[i]) : null));
   const scores = ovs.map((o) => (o ? o.score : -1));
   // one scale per bar kind (own fit, a new Family's gain, the total), each its largest among the offers
@@ -859,12 +943,12 @@ function renderDraft() {
   const best = draft.slots.filter(Boolean).length > 1 ? Math.max(...ovs.filter(Boolean).map((o) => o.score)) : null;
   const counts = {};
   for (const k of draft.build) counts[k] = (counts[k] || 0) + 1;
-  const tile = (k) =>
-    `<div class="btile">${mini(itemOf(k), counts[k] > 1 ? "×" + counts[k] : "")}<button class="x" data-unbuild="${k}" aria-label="Remove">×</button></div>`;
+  const tile = (k, extra = "") =>
+    `<div class="btile${extra ? " seated" : ""}">${mini(itemOf(k), counts[k] > 1 ? "×" + counts[k] : "")}${extra}<button class="x" data-unbuild="${k}" aria-label="Remove">×</button></div>`;
   // each Dude, then each Family the build has a member of, then Global, with all their relics as icons: faded until picked,
   // a picked relic joins the build (and the Build effects); every other drafted relic after as a tile
   const keys = Object.keys(counts);
-  const dudeKeys = keys.filter((k) => k.startsWith("dude:"));
+  const dudeKeys = SEAT.order.map((t) => "dude:" + t);   // in roster order, top first
   const fams = buildFams(dudeKeys.map(itemOf));
   const strays = [...new Set(keys.map(itemOf).filter((x) => x.pool === "family" && FAM[x.fam] && !fams.includes(x.fam)).map((x) => x.fam))];
   const relicPicks = (rs, extra = "") => `<div class="rpicks">${rs.map((r) => `<button class="rpick${counts["relic:" + r.id] ? " on" : ""}" data-toggle="relic:${r.id}" title="${esc(r.name)}"
@@ -877,7 +961,7 @@ function renderDraft() {
     return b ? `<button class="rpick on" data-hbind="${kind}|${t}|${b.id}" title="${esc(title)}" aria-pressed="true">${img(b.icon, b.name)}</button>` : "";
   }).join("");
   const groups = [
-    ...dudeKeys.map((dk) => `<div class="bgroup">${tile(dk)}${relicPicks(relicsOfDude(dk.slice(5)), heldPicks(dk.slice(5)))}${team
+    ...dudeKeys.map((dk, i) => `<div class="bgroup">${tile(dk, dudeKeys.length > 1 ? seatBtns(dk.slice(5), i, dudeKeys.length) : "")}${relicPicks(relicsOfDude(dk.slice(5)), heldPicks(dk.slice(5)))}${team
       ? teamHtml(dk, ownOf(itemOf(dk), counts), dudeKeys.map(itemOf).filter((o) => "dude:" + o.t !== dk), counts, itemOf(dk).stats) : ""}</div>`),
     // a Family no drafted Dude is in, reached by a relic taken on its own (the Scavenger event): only its taken relics
     ...[...fams, ...strays].map((f) => `<div class="bgroup"><div class="fhead">${famIcon(f)}<span>${esc(FAM[f].name)}</span></div>${relicPicks(fams.includes(f)
@@ -1199,7 +1283,7 @@ document.addEventListener("click", (e) => {
     window.scrollTo(0, y);
     return;
   }
-  const dr = e.target.closest("[data-pick],[data-take],[data-unslot],[data-unbuild],[data-clearbuild],[data-offer],[data-toggle],[data-dview],[data-hbind],[data-fsec],[data-give],[data-dice],[data-reroll]");
+  const dr = e.target.closest("[data-pick],[data-take],[data-unslot],[data-unbuild],[data-clearbuild],[data-offer],[data-toggle],[data-dview],[data-hbind],[data-fsec],[data-give],[data-dice],[data-reroll],[data-seat]");
   if (dr) {
     const ds = dr.dataset;
     if (ds.pick) offer(ds.pick);
@@ -1211,7 +1295,11 @@ document.addEventListener("click", (e) => {
       const [kind, id] = key.split(":");
       if (HELD[kind]) {
         if (t && !HELD[kind].get(t) && !(HELD[kind].unique && boundTo(kind, id))) bind(kind, t, id, draft.slotSec[+i]);
-      } else draft.build.push(key);
+      } else {
+        // a new Dude Type sits where he scored (his seat on the roster)
+        if (kind === "dude") draft.order = overlap(itemOf(key), draft.build, draft.slotSec[+i]).order;
+        draft.build.push(key);
+      }
       draft.slots.fill(null);
       draft.slotSec.fill(null);
     } else if (ds.unslot) {
@@ -1232,6 +1320,12 @@ document.addEventListener("click", (e) => {
     } else if (ds.fsec) {
       const [i, st] = ds.fsec.split("|");
       draft.slotSec[+i] = draft.slotSec[+i] === st ? null : st;
+    }
+    else if (ds.seat) {
+      // move a Dude Type one seat up / down the roster
+      const [t, dir] = ds.seat.split("|"), ord = rosterOrder(draft.build), i = ord.indexOf(t), j = i + +dir;
+      if (i >= 0 && j >= 0 && j < ord.length) [ord[i], ord[j]] = [ord[j], ord[i]];
+      draft.order = ord;
     }
     else if (ds.dview) draft.view = ds.dview;
     else if (ds.dice) draft.dice = Math.max(0, draft.dice + +ds.dice);
