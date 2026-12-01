@@ -172,9 +172,14 @@ function ixLabel(id) {
 // an effect's interaction chips (rows [dir, category, family, leaf, party, linked]): produced leaves (teal edge), consumed
 // leaves (mustard edge), then the ones no link runs through (grey); each opens its leaf page
 const ixFxChip = (r) => `<button class="chiplink kw ${r[5] ? `fx-${r[0] ? "reacts" : "gives"}` : "fx-none"}" data-open="ix:${encodeURIComponent(ixId(r))}">${esc(ixLabel(ixId(r)))}</button>`;
+// one labelled row each (user 2026-12-01): Produces, Consumes, Other (leaves no link runs through yet)
+const IX_ROWS = [...IX_DIR, "Other"];
 const ixSide = (r) => (r[5] ? r[0] : 2);
-const ixChips = (k) => ixRows(k).map((r, i) => [r, i]).sort((a, b) => ixSide(a[0]) - ixSide(b[0]) || a[1] - b[1]).map(([r]) => ixFxChip(r)).join("");
-const ixLine = (x) => (ixRows(keyOf(x)).length ? `<div class="chipline">${ixChips(keyOf(x))}</div>` : "");
+const ixChips = (k) => IX_ROWS.map((lbl, i) => {
+  const rs = ixRows(k).filter((r) => ixSide(r) === i);
+  return rs.length ? `<div class="ixrow"><span class="lbl">${lbl}</span><span class="chipline">${rs.map(ixFxChip).join("")}</span></div>` : "";
+}).join("");
+const ixLine = (x) => (ixRows(keyOf(x)).length ? `<div class="ixlist">${ixChips(keyOf(x))}</div>` : "");
 // the chip of one leaf an effect produces / consumes, by leaf name (a link names only the leaf)
 const ixLeafChip = (k, d, leaf) => {
   const r = ixRows(k).find((x) => x[0] === d && x[3] === leaf);
@@ -925,7 +930,7 @@ const fold = (id, label, body, open) => (body ? `<details class="fxlist" data-fx
 function teamHtml(id, mine, team, counts, stats = []) {
   const theirs = new Set([...team.flatMap((o) => ownOf(o, counts)), ...groupPicks(counts)].filter((k) => !mine.includes(k)));
   const fx = mine.filter((k) => ixRows(k).length)
-    .map((k) => `<div class="fxrow">${iconBtn(k)}<span class="chipline">${ixChips(k)}</span></div>`).join("");
+    .map((k) => `<div class="fxrow">${iconBtn(k)}<div class="ixlist">${ixChips(k)}</div></div>`).join("");
   const edges = holders(mine, (k) => theirs.has(k));
   const body = fx + holderRows(edges);
   const html = fold(id + "|stats", "Base stats", statTable(stats)) + fold(id, "Effects", body);

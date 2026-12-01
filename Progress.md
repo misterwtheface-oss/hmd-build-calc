@@ -92,8 +92,8 @@
   Tennis 11.8 -> 7.3. Health: synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69.
 - 2026-12-01: Chips are interactions (user: replace the old v4 chips). Every effect card (Dude ability, relic,
   trinket, food), the Team view and the Indirect synergies fold now show interaction leaves instead of v4 facets
-  ("Gain Evasion", "On Hit"): teal edge = produces, mustard edge = consumes, grey = no link runs through it; each
-  opens its leaf page. Family / Trinket / Food tiles, Common effects and Build effects count leaves. A leaf name in two
+  ("Gain Evasion", "On Hit"), in labelled rows (user): Produces (teal edge), Consumes (mustard edge), Other (grey: no
+  link runs through it yet); each chip opens its leaf page. Family / Trinket / Food tiles, Common effects and Build effects count leaves. A leaf name in two
   places shows the plain name on the more used one and adds its Family on the other (Attack Power · Enemy Damage Down).
   Channel pages are gone (an old #ch: link opens the leaf). build_data ships a linked flag per interaction row (direct
   links and either end of a two-step one). Links unchanged, health within tolerance. Still v4: the Draft's link labels

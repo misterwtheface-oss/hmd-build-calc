@@ -271,6 +271,9 @@ html.kb .adder .search { padding: 6px 10px; }
 .role { margin: 4px 0 8px; }
 .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .lbl { font: 13px var(--narrow); color: var(--olive); flex: 0 0 auto; }
+.ixlist { display: grid; gap: 4px; margin-top: 6px; min-width: 0; }
+.ixrow { display: grid; grid-template-columns: 4.6em 1fr; align-items: baseline; gap: 6px; }
+.ixrow .chipline { gap: 4px; }
 .role .tags:first-child { margin-top: 0; }
 .dhero .hname { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
 .dhero .hname h2 { margin: 0; }
