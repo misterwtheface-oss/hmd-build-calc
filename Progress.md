@@ -72,6 +72,14 @@
   on_deal_damage = his own, _<type> = his type, on_dude_ = any Dude): 17 reads (Mummy, Cave, Medic, Overgrip, Fence,
   Lunch Pail, Target Painter, Street Ball, Medical License, Overcharged Battery ...), 1,065 links cut, 12 added
   (Taunt / Intercept into Chestplate, Bloody Grin, Lint Roller). Health within tolerance (synergy in build 73.2).
+- 2026-11-30 (7): Stat reads take their owner (user: keep correcting). Hand reads ("closes", extract
+  data/atoms_manual.json; new "was" field corrects a misdecoded owner): own DPS for Quantum / Echo / Wave Function,
+  Explorer, Frankendude (Brain in a Jar block), Cool Shades, Six Shooter (was "source"), Wind Totem; own Attack Power
+  for Chef / Milkshake, Mutant; Cave / Cairn Bunga Crit; own Max HP for Bat Wings, Explosive Innards, Folding Chair
+  (was "target": with(source) read, decomp_damage/2a815a0.c); own damage taken for Grudge Bangle, Warlock; Ritual
+  Dagger = the Dude who Regenerated. Organ Donor List's "gives HP %" (a v4 duplicate of its save) dropped
+  (atoms.py), its HP check = the Frankendude's. Total this session: 1,850 links cut, 37 added. Remaining any-Dude
+  readers checked against their text (Blood Bag, Bandoleer, Probe, Venom Gland, Manager ...): correct as is.
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
@@ -81,10 +89,7 @@
   Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
   tools/relic_blocks.py misses value x relic_owned() and setup flags / buff slots (gap logged); held picks not yet
   re-run on the v5 links.
-- [ ] **Stat reads with no decoded owner** (2026-11-30 (6)): ~750 links still feed another Dude's self-buff into a
-  stat read whose owner is not decoded (counted as any Dude): Ritual Dagger, Echo / Quantum / Wave Function, Explorer,
-  Frankendude, Cool Shades (DPS); Chef / Milkshake, Mutant (Attack Power); Cave / Cairn Bunga (Crit); Wind Totem;
-  Bat Wings, Explosive Innards (Max HP). Each needs its read decoded (self / target / other), one at a time.
+- [x] **Stat reads with no decoded owner**: done 2026-11-30 (7), see State.
 - [ ] **Own value** (user 2026-11-30, parked at OWN.w 0 in app.js): pick a reach option (keep 1 / 1.5 / 2; narrower
   gap; reach per role), then w; decoded sizes are the target state; trinkets / food carry no Function in the site data.
 - [ ] **Draft malus** (user 2026-11-30: later): the `against` pairs in extract data/interaction_links.json (top-off
