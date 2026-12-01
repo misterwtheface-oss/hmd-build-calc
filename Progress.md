@@ -109,6 +109,10 @@
   unresolved), so 64 of 120 leaves show a "Not decoded" group.
 
 ## Open
+- [ ] **Move onto the shared synergy-graph scripts** (2026-12-01, rule A-synergy-graph): adapter from
+  interactions.json to `skill_vault/synergy-graph` graph_input.json, HMD-only rulings (seat, heal reach, chance gates,
+  HP want, KO reads) into tools/graph_rules.py, diff link keys against interaction_links.py before switching
+  (`skill_vault/synergy-graph/references/prior-art.md` § Migrating). When next touching the linker.
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
 - [ ] **Next session: decode the missing sides** (user 2026-12-01): 332 interaction rows have no side, so 64 of 120
