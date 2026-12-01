@@ -38,8 +38,8 @@ const relicsOfSource = (p) => relicsSorted.filter((r) => r.pool === p);
 const refsFrom = (key) => H.refs.filter((e) => e.a === key);
 const refsTo = (key) => H.refs.filter((e) => e.b === key);
 
-// Synergy (extract tools/effect_tags.py): every effect carries facets [facet, channel, scope]; an edge joins a unit
-// that gives / triggers a channel with a unit that scales with / reacts to it. A unit is a Dude together with his own
+// Synergy (extract tools/interaction_links.py): an edge joins a unit that produces an interaction leaf with a unit
+// that consumes it. A unit is a Dude together with his own
 // relics, one Family / universal / Promoter relic, or one Trinket. Rare channels (Taunt, Block) weigh more than common ones.
 const unitOf = (x) => (x.t ? "dude:" + x.t : x.pool === "dude" ? "dude:" + x.dude : keyOf(x));
 const CH = Object.fromEntries(H.chans.map((c) => [c.id, c]));
@@ -50,25 +50,19 @@ for (const [a, b, score, chs] of H.syn) {
   (SYN[b] = SYN[b] || []).push({ u: a, score, chs });
 }
 const unitItem = (u) => itemOf(u);
-// facet verbs (user 2026-11-29): gives reads Gain on himself, Grant on anyone else (team, summons); no trailing s
-const FACET = { gives: "Gain", scales: "Scale", emits: "Trigger", reacts: "On", boosts: "Boost" };
-const GRANT = "Grant";
-// a pair's provider side: his gives facet on that channel names its receiver (scope from the effect's own fx)
-const GIVE_SCOPE = {};
-for (const [pre, xs, id] of [["dude:", H.dudes, "t"], ["relic:", H.relics, "id"], ["trinket:", H.trinkets, "id"],
-  ["food:", H.food, "id"], ["foodstat:", H.foodstats, "id"]])
-  for (const x of xs) for (const [f, c, s] of x.fx || []) if (f === "gives" && s !== "self") GIVE_SCOPE[pre + x[id] + "|" + c] = s;
-const verb = (f, k, c) => (f === "gives" && GIVE_SCOPE[k + "|" + c] ? GRANT : FACET[f]);
-// effect-level pairs (build_data.py): effect key -> [{o: other effect, ch, label: this side's facet, olabel: the other's,
+// a pair side's label (user 2026-12-01: interactions, not facet verbs): "0|leaf" the provider produces, "1|leaf" the
+// consumer consumes, "|mid" the middle effect of a two-step pair; drawn as that effect's leaf chip (pairSide)
+const ixLab = (d, leaf, mid = "") => `${d}|${leaf}|${mid}`;
+// effect-level pairs (build_data.py): effect key -> [{o: other effect, ch, label: this side's leaf, olabel: the other's,
 // give: this side provides the channel, so the other side (its consumer) receives it; wield: a trinket link that
 // holds only when the trinket is bound to that Dude; g / og: the gates of this side's facet / the other's}]
 // GATE: effect key -> gate channel -> the effects that open it (extract effect_tags gate_src, user 2026-11-24): a
 // facet in a "When X, ..." sentence only happens when X does, so its pairs weigh the odds that X is in the build
 const PAIR = {}, GATE = {};
 {
-  const { keys, names, fac, p, gsrc = [] } = H.pairs;
-  for (const [a, b, c, v, pf, cf, w, pg = [], cg = [], pick = 0, pos = -1] of p) {
-    const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}`, use = `${FACET[fac[cf]]} ${names[c]}`, wield = !!w;
+  const { keys, names, p, gsrc = [] } = H.pairs;
+  for (const [a, b, c, v, , , w, pg = [], cg = [], pick = 0, pos = -1] of p) {
+    const give = ixLab(0, names[v]), use = ixLab(1, names[c]), wield = !!w;
     const g1 = pg.map((i) => names[i]), g2 = cg.map((i) => names[i]);
     // roster seat ("from:next": the consumer's Dude must sit directly below the provider's anchor): rel + pa, the anchor
     const [at, rel] = pos < 0 ? [] : names[pos].split(/:(.+)/), seat = rel ? { rel, pa: at === "from" ? keys[a] : keys[b] } : {};
@@ -86,10 +80,9 @@ let P2 = null;
 function pairs2(k) {
   if (!P2) {
     P2 = {};
-    const { keys, names, fac, p2 = [] } = H.pairs;
-    for (const [a, b, c, v, m, pf, pick = 0] of p2) {
-      const mid = keys[m], mx = itemOf(mid), via = ` · via ${(mx?.t ? mx.ab : mx?.name) || ""}`;   // a Dude: his ability
-      const give = `${verb(fac[pf], keys[a], names[v])} ${names[v]}${via}`, use = `${FACET.reacts} ${names[c]}${via}`;
+    const { keys, names, p2 = [] } = H.pairs;
+    for (const [a, b, c, v, m, , pick = 0] of p2) {
+      const mid = keys[m], give = ixLab(0, names[v], mid), use = ixLab(1, names[c], mid);
       (P2[keys[a]] = P2[keys[a]] || []).push({ o: keys[b], mid, ch: names[c], label: give, olabel: use, give: true, two: true, pick });
       // the consumer side also keeps the provider and its leaf (src: [Golden Glove's feeder, Evasion]) for the Indirect synergies rows
       (P2[keys[b]] = P2[keys[b]] || []).push({ o: keys[a], mid, ch: names[c], label: use, olabel: give, give: false, two: true, pick,
@@ -855,11 +848,17 @@ function holders(src, ok) {
 }
 const num1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const iconBtn = (k) => { const b = itemOf(k); return `<button class="vi" data-open="${k}" title="${esc(b.name)}">${img(b.icon, b.name)}</button>`; };
-// one side of a pair: each ability / relic (icon, tap to open) beside what it does, items doing the same grouped
+// one side of a pair: each ability / relic (icon, tap to open) beside the leaves it produces / consumes there (its
+// chips), items doing the same grouped; a two-step pair names its middle effect (a Dude: his ability)
+const midName = (k) => { const x = itemOf(k); return (x?.t ? x.ab : x?.name) || ""; };
+const labChip = (k, lab) => {
+  const [d, leaf, mid] = lab.split("|");
+  return ixLeafChip(k, +d, leaf) + (mid ? `<small>via ${esc(midName(mid))}</small>` : "");
+};
 function pairSide(m) {
-  const by = new Map();   // facet labels -> effect keys
-  for (const [k, v] of m) addTo(by, [...v].join(" / "), k);
-  return `<span class="side">${[...by].map(([lab, ks]) => `<span class="fx">${[...ks].map(iconBtn).join("")}<small>${esc(lab)}</small></span>`).join("")}</span>`;
+  const by = new Map();   // labels -> effect keys
+  for (const [k, v] of m) addTo(by, [...v].join("\n"), k);
+  return `<span class="side">${[...by].map(([lab, ks]) => `<span class="fx">${[...ks].map(iconBtn).join("")}${lab.split("\n").map((l) => labChip([...ks][0], l)).join("")}</span>`).join("")}</span>`;
 }
 // per row: its name and score, then one line per channel: its effects ↔ the other side's
 const holderRows = (rows) => rows.map((r) => `<div class="hold"><button class="hhead" data-open="${headKey(r.x)}">${img(r.x.icon, r.x.name)}<span>${esc(r.x.name)}</span><b>${num1(r.score)}</b></button>

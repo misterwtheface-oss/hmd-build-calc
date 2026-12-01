@@ -325,7 +325,8 @@ span.chiplink.fx-none { cursor: default; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 4px 0 0 4px; }
 .pair > i { font-style: normal; color: var(--olive); }
 .pair .side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.pair .fx { display: inline-flex; align-items: center; gap: 3px; }
+.pair .fx { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.pair .chiplink { font-size: 12px; padding: 1px 6px; }
 .pair small { color: var(--olive); font: 12px var(--narrow); }
 .pair .vi { padding: 0; border: 0; background: none; cursor: pointer; }
 .pair .vi img { width: 22px; height: 22px; display: block; }

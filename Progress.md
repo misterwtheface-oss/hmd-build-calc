@@ -96,8 +96,11 @@
   link runs through it yet); each chip opens its leaf page. Family / Trinket / Food tiles, Common effects and Build effects count leaves. A leaf name in two
   places shows the plain name on the more used one and adds its Family on the other (Attack Power · Enemy Damage Down).
   Channel pages are gone (an old #ch: link opens the leaf). build_data ships a linked flag per interaction row (direct
-  links and either end of a two-step one). Links unchanged, health within tolerance. Still v4: the Draft's link labels
-  ("Grant Evasion" / "On Hit" via the facet verbs) and the item fx data behind them.
+  links and either end of a two-step one). Links unchanged, health within tolerance.
+- 2026-12-01 (2): Draft links on interactions (user). Offer and Team view pair lines show each side's leaf chip
+  (mustard = consumes, teal = produces, opens the leaf page; a two-step pair adds "via <middle effect>") instead of the
+  facet verbs ("Grant Evasion", "On Hit"). The v4 facets, via / cvia maps and facet names no longer ship (data.js
+  1.80 -> 1.71 MB); build_data --links v4 still builds the old link set for comparison. Scores unchanged.
 
 ## Open
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
