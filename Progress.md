@@ -141,6 +141,37 @@
   gap; reach per role), then w; decoded sizes are the target state; trinkets / food carry no Function in the site data.
   Toughness gets an intrinsic value here (user 2026-12-02): it diminishes, so worth more at low totals, and every Dude
   takes damage (Cleave, enemy numbers), not only a Taunt target.
+- [ ] **Effect magnitudes** (user 2026-12-02): links weigh by how much an effect gives, not only that it gives it.
+  **Direction (user 2026-12-02, replaces the leaf-median ratio below):** literal value, not relative counts. An
+  effect's value = what it adds to real stats, in one shared unit: damage dealt, damage prevented and HP healed per
+  second weigh 1 for 1, so every Category compares on the same scale. Computed on the receiving Dudes' real stats
+  (extract data/dude_stats.json, enemy damage from data/enemies.json) with the decoded stacking rules
+  (data/stat_combine.json), as the marginal gain over what he already has. So: offensive stats are worth more on a
+  Dude with higher damage; stats that work together are measured together (Crit Damage is worth Crit Chance x the
+  extra damage per crit; a Toughness boost is worth less on a Dude who already has some); a team relic is worth
+  the sum over the Dudes it reaches, not a fixed multiple. Leaf rarity and pool odds stay as they are; size replaces
+  the "count 1 per link" part. Effects with no direct damage / prevention / healing path (user rulings 2026-12-02):
+  - Run Speed: an efficiency malus on auto attacks (time spent moving instead of attacking cuts auto-attack DPS
+    uptime); Run Speed shrinks the malus, and its value is the auto-attack DPS it wins back. Auto attacks only, not
+    abilities.
+  - Dash: to an enemy, it counts in the same efficiency measure (closes the gap, wins back uptime), plus whatever the
+    Dash triggers (on-Dash effects valued in the shared unit as usual); rarely a bare Dash.
+  - Taunt: value = the damage moved off a squishy Dude onto the Taunting Dude, prevented in proportion to his
+    mitigation (Toughness / Evasion / Block etc.) over the Dude it would otherwise hit.
+  - Economy: no match; trial $1 = 1 damage and look at the results before ruling.
+  Earlier rulings (same day): size = number x uptime x targets, measured against the leaf's median producer, linear; to build: cap
+  stacking effects at a feasible maximum, Dude count and target Dude count, raise effects that scale without limit,
+  lower a diminishing stat a Dude already has. Decoded 2026-12-02 and in the hmd glossary (Roster size, Fight shapes,
+  Enemies per fight, Stat stacking): roster floor(round x 1.15), 5 types; enemies per normal fight ~24 at round 40
+  (extract tools/enemy_counts.py, docs/rounds_enemies.md § 7); stat stacking by style (extract docs/stat_combine.md,
+  data/stat_combine.json): chances incl. Toughness diminish 1-(1-a)(1-b), but stacks of one buff add linearly; Max
+  HP / Size / Knockout Rounds buffs do nothing (permanent boosts only). Extract tools/effect_size.py ->
+  data/effect_sizes.json / effect_sizes_report.txt: 627 of 1,196 outputs sized (reference round 40, ability rates,
+  event leaves count events); its rates / uptime / reach carry over, its leaf-median ratio is replaced. Next: per-Dude
+  value model in the shared unit (damage dealt / prevented / healed per second) using stat_combine (Max HP buffs 0,
+  diminishing vs what he has, Crit Damage x Crit Chance), caps / uncapped scaling, the movement-efficiency malus (Run Speed / Dash), Taunt as moved damage, Economy trial
+  at $1 = 1 damage,
+  then wire into the Draft and compare on simulated drafts before it goes live.
 - [ ] **Draft malus** (user 2026-11-30: later): the `against` pairs in extract data/interaction_links.json (top-off
   heals / equalizing vs "dip below" effects) and other anti-synergies need a weighted minus in the Draft.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
