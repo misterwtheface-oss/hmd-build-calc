@@ -1,24 +1,23 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "draft": {
   "runs": 200,
-  "synergy": 67.3,
+  "synergy": 67.2,
   "perPick": 2.69,
   "top3": 68,
-  "deadInBuild": 14,
+  "deadInBuild": 15,
   "act1Cover": 81,
   "lead": {
-   "Healing": 38,
-   "DPS": 18,
-   "Attack Power": 16,
+   "Healing": 39,
+   "Attack Power": 17,
+   "DPS": 16,
    "Dash": 13,
    "Taunt": 5,
-   "Damage": 4,
-   "Crit Chance": 3,
-   "Deflect": 1,
+   "Damage": 5,
+   "Crit Chance": 2,
+   "Deflect": 2,
    "Direct Crit": 1,
    "Regeneration": 1,
-   "Lifesteal": 1,
    "Block": 1,
    "Knock Out": 1,
    "Thrown": 1,
@@ -27,12 +26,9 @@
  },
  "data": {
   "relicsNoPartner": [
-   "Bear Back",
    "Belted Greaves",
    "Blow Gun",
    "Coupon",
-   "Everburning Torch",
-   "Exfiltrate.exe",
    "Fossilizer",
    "Frog Bottle",
    "Golden Parachute",
@@ -174,5 +170,5 @@
    "Damage Taken > Fatal Damage > Fatal Damage"
   ]
  },
- "reason": "roster seats (user 2026-11-30): seat-bound links count only for the Dude in that seat; synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69 expected"
+ "reason": "Power Siphon's Temporary Health read added (user 2026-12-02): Bear Back, Everburning Torch, Exfiltrate.exe now link"
 }

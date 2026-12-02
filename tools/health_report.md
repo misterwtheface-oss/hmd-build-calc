@@ -4,12 +4,12 @@ Measured 2026-12-02; baseline 2026-12-01 (roster seats (user 2026-11-30): seat-b
 
 | Control | Baseline | Now | |
 |---|---|---|---|
-| Synergy in build | 67.3 | 67.6 |  |
-| Synergy per pick | 2.69 | 2.7 |  |
+| Synergy in build | 67.3 | 67.2 |  |
+| Synergy per pick | 2.69 | 2.69 |  |
 | Top 3 channels' share (%) | 68 | 68 |  |
 | Relics with no partner in the build (%) | 14 | 15 |  |
 | Act 1 all 4 roles covered (%) | 81 | 81 |  |
-| Relics with no link partner | 23 | 23 |  |
+| Relics with no link partner | 23 | 20 | **changed** |
 | Dudes (ability) with no link partner | 2 | 2 |  |
 | Trinkets with no link partner | 1 | 1 |  |
 | Food with no link partner | 1 | 1 |  |
@@ -19,13 +19,19 @@ Measured 2026-12-02; baseline 2026-12-01 (roster seats (user 2026-11-30): seat-b
 | Leaves with no producer | 15 | 15 |  |
 | Leaves with both sides but no link | 37 | 37 |  |
 
-Lead channel of a finished build: now Healing 39%, Attack Power 17%, DPS 17%, Dash 12%, Damage 5%; baseline Healing 38%, DPS 18%, Attack Power 16%, Dash 13%, Taunt 5%
+Lead channel of a finished build: now Healing 39%, Attack Power 17%, DPS 16%, Dash 13%, Taunt 5%; baseline Healing 38%, DPS 18%, Attack Power 16%, Dash 13%, Taunt 5%
 
-No flags: within tolerance of the baseline.
+## List changes
+
+- Relics with no link partner: no longer: Bear Back, Everburning Torch, Exfiltrate.exe
+
+## Flags (accept with a reason once reviewed)
+
+- Relics with no link partner: 23 -> 20
 
 ## Current lists
 
-- Relics with no link partner (23): Bear Back, Belted Greaves, Blow Gun, Coupon, Everburning Torch, Exfiltrate.exe, Fossilizer, Frog Bottle, Golden Parachute, Ground Wire, Heart Boxers, Imposing Podium, Jobs Ad, Liquid Courage, Loaded Dice, Loyalty Card, Mobius Strip, Moonshine, NFT, Stasis Cube, Steel-Toed Boots, Trench Coat, Vault
+- Relics with no link partner (20): Belted Greaves, Blow Gun, Coupon, Fossilizer, Frog Bottle, Golden Parachute, Ground Wire, Heart Boxers, Imposing Podium, Jobs Ad, Liquid Courage, Loaded Dice, Loyalty Card, Mobius Strip, Moonshine, NFT, Stasis Cube, Steel-Toed Boots, Trench Coat, Vault
 - Dudes (ability) with no link partner (2): Finance Dude, Necrodude
 - Trinkets with no link partner (1): Friendship Bracelet
 - Food with no link partner (1): Taco

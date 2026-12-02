@@ -123,13 +123,24 @@
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
 - [x] **Decode the missing sides** (user 2026-12-01): done 2026-12-01 (4), see State.
 - [ ] **Links follow-ups** (2026-11-30 (5)): Healing-led builds rose 32% -> 40% with the relic moves (unverified
-  cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user): next Bear
-  Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;
+  cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user). 2026-12-02:
+  pure Toughness relics ruled no partner correct (user: nothing reads Toughness; no Taunt pairing, everyone takes
+  damage through Cleave and enemy numbers): Belted Greaves, Fossilizer, Imposing Podium, Liquid Courage, Moonshine,
+  Steel-Toed Boots, Trench Coat. Power Siphon's read of every Dude's Temporary Health was missing (user; hand atom,
+  decomp_heal/28b9bdc.c), so Bear Back, Everburning Torch, Exfiltrate.exe now link (23 -> 20). Laughing Gas's
+  overheal read is in the links (Dentist heals Mouthwash / Retainer are top-off, possible overheal); user: fine as is.
+  Economy relics ruled no partner correct (user: same pattern as Toughness; nothing reads an Economy output): Coupon,
+  Heart Boxers, Loyalty Card, Jobs Ad, Loaded Dice, Mobius Strip, NFT, Vault. Also ruled no partner correct (user):
+  Blow Gun, Frog Bottle, Stasis Cube (enemy debuffs nothing reads), Ground Wire (own kit throws him; Run Speed on him
+  only), Golden Parachute (saves / Siphon / HP Set unread). No-partner relic review done (20 left, all ruled); White Hat
+  has partners (its open targets stay under Tag taxonomy v5);
   tools/relic_blocks.py misses value x relic_owned() and setup flags / buff slots (gap logged); held picks not yet
   re-run on the v5 links.
 - [x] **Stat reads with no decoded owner**: done 2026-11-30 (7), see State.
 - [ ] **Own value** (user 2026-11-30, parked at OWN.w 0 in app.js): pick a reach option (keep 1 / 1.5 / 2; narrower
   gap; reach per role), then w; decoded sizes are the target state; trinkets / food carry no Function in the site data.
+  Toughness gets an intrinsic value here (user 2026-12-02): it diminishes, so worth more at low totals, and every Dude
+  takes damage (Cleave, enemy numbers), not only a Taunt target.
 - [ ] **Draft malus** (user 2026-11-30: later): the `against` pairs in extract data/interaction_links.json (top-off
   heals / equalizing vs "dip below" effects) and other anti-synergies need a weighted minus in the Draft.
 - [ ] **Tag taxonomy v5** (user 2026-11-29: whole tag structure open to overhaul): every effect as code atoms -> tag table -> Function / Focus (four Functions: Offense, Defense, Support, Healing; Primary / Secondary 75/25, Dual 50/50 by ruling). Steps 1-5 built, every tie and no-Function effect ruled by the user (extract data/taxonomy_rulings.json); history and rulings: extract docs/tag_taxonomy_plan.md § User rulings, tie review. Codex shows the v5 Function / Focus since 2026-11-30 (user, ahead of the pilot): build_data reads extract data/taxonomy.json, a secondary set shows as a second tag, dimmed when 75/25, both stacked in the card's top right; Effect functions sums the set weights (single 1, 75/25, 50/50: ×1.25, ×2.5): one bar per Function in its colour (share of his largest), highest first, Focus chips beneath. Next: White Hat's open targets, step 6 (links, reframed 2026-11-30 as Interactions: produces / consumes an event or stat, per-effect `requires` qualifiers, Category > Family hierarchy; proposal in extract docs/tag_taxonomy_plan.md § Step 6 reframed; user 2026-11-30: Crit folds into Damage Dealt, buckets fine for now (condense later), Focus parked: a later session lists each Function with its current Focus groups), step 7 pilot. Dude and held picks audits pause until the pilot.
