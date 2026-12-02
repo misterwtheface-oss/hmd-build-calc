@@ -107,6 +107,12 @@
   Produces / Consumes; the choice holds across leaf pages (localStorage hmd.ixmode). build_data ships every row's
   sides. Open: 332 rows have no decoded side (217 in Abilities & Summons: party = the ability, host, target,
   unresolved), so 64 of 120 leaves show a "Not decoded" group.
+- 2026-12-01 (4): Every interaction side decoded (user). Sides come from code by rule or by hand (extract
+  tools/interactions.py atom_sides(), data/side_decode_manual.json, each citing its lines; a two-sided HP transfer takes
+  the side it benefits). The last five had no receiver in code and are dropped (extract data/atoms_manual.json "drop",
+  kept in atoms.json "dropped"): spurious Damage on Gravestone and Bag of Nuts (no damage call), and buffs built but
+  never applied, Chore List's Toughness and Saddle Horn's Attack Power / Vulnerability (no links; user: no note in the
+  app). No "Not decoded" group left; health within tolerance.
 
 ## Open
 - [ ] **Move onto the shared synergy-graph scripts** (2026-12-01, rule A-synergy-graph): adapter from
@@ -115,16 +121,7 @@
   (`skill_vault/synergy-graph/references/prior-art.md` § Migrating). When next touching the linker.
 - [x] **Interaction links: Max HP and Healing over-linking** (user 2026-11-30): done 2026-11-30 (3), see State.
 - [x] **Interaction links: two-step chains** (user 2026-11-30): rebuilt 2026-11-30 (3), see State.
-- [ ] **Decode the missing sides** (user 2026-12-01): 331 of 336 decoded 2026-12-01, "Not decoded" now on 4 of 120
-  leaf pages (was 64); health within tolerance. Extract tools/interactions.py atom_sides(): by rule (relic touching
-  its own Dude's ability -> self, a summon -> ally, a receiver Max HP read -> the side of the heal it sizes) and by
-  hand from the decomp, each atom citing its lines (extract data/side_decode_manual.json). A roster-wide pick or read
-  that does not leave out the effect's own Dude = ally ("team, self included", like party "team"). A two-sided HP
-  transfer takes the side of whom it benefits (user 2026-12-01: moving HP from an ally to save yourself is self):
-  Blood Siphon, Friendship Bracelet, Jaw Implant self, Organ Donor List ally. Left: 5 atoms with no receiver in code
-  (manual file `held`, findings in extract docs/code_findings.md; Gravestone / Bag of Nuts Damage atoms look
-  spurious, gap logged). No Self / Team marker on produce chips for now (user
-  2026-12-01).
+- [x] **Decode the missing sides** (user 2026-12-01): done 2026-12-01 (4), see State.
 - [ ] **Links follow-ups** (2026-11-30 (5)): Healing-led builds rose 32% -> 40% with the relic moves (unverified
   cause: Crit / Stun off Pirate, Chef, Tennis, Construction?); relics with no partner, one at a time (user): next Bear
   Back, then the rest of Toughness / Temporary Health self-buffs, Economy, enemy debuffs, Ground Wire, White Hat;

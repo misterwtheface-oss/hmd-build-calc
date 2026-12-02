@@ -1,13 +1,13 @@
 # Taxonomy / link health (tools/health.js)
 
-Measured 2026-12-01; baseline 2026-12-01 (roster seats (user 2026-11-30): seat-bound links count only for the Dude in that seat; synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69 expected). Draft: 200 simulated drafts, live weights.
+Measured 2026-12-02; baseline 2026-12-01 (roster seats (user 2026-11-30): seat-bound links count only for the Dude in that seat; synergy in build 70.3 -> 67.3, per pick 2.81 -> 2.69 expected). Draft: 200 simulated drafts, live weights.
 
 | Control | Baseline | Now | |
 |---|---|---|---|
-| Synergy in build | 67.3 | 67.7 |  |
-| Synergy per pick | 2.69 | 2.71 |  |
+| Synergy in build | 67.3 | 67.6 |  |
+| Synergy per pick | 2.69 | 2.7 |  |
 | Top 3 channels' share (%) | 68 | 68 |  |
-| Relics with no partner in the build (%) | 14 | 14 |  |
+| Relics with no partner in the build (%) | 14 | 15 |  |
 | Act 1 all 4 roles covered (%) | 81 | 81 |  |
 | Relics with no link partner | 23 | 23 |  |
 | Dudes (ability) with no link partner | 2 | 2 |  |
@@ -19,7 +19,7 @@ Measured 2026-12-01; baseline 2026-12-01 (roster seats (user 2026-11-30): seat-b
 | Leaves with no producer | 15 | 15 |  |
 | Leaves with both sides but no link | 37 | 37 |  |
 
-Lead channel of a finished build: now Healing 39%, Attack Power 18%, DPS 17%, Dash 12%, Damage 5%; baseline Healing 38%, DPS 18%, Attack Power 16%, Dash 13%, Taunt 5%
+Lead channel of a finished build: now Healing 39%, Attack Power 17%, DPS 17%, Dash 12%, Damage 5%; baseline Healing 38%, DPS 18%, Attack Power 16%, Dash 13%, Taunt 5%
 
 No flags: within tolerance of the baseline.
 
